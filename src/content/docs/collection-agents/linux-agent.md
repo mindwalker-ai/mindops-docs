@@ -20,7 +20,7 @@ Every step ends with **the result you should see**. If a step does not show it, 
 | A name for the server's role | Step 5 |
 
 :::note[Tested on]
-Ubuntu 20.04 (`.deb`, systemd 245) and CentOS 7 (`.rpm`, systemd 219). Other Debian, Ubuntu, RHEL, AlmaLinux and Rocky releases are expected to work with the same steps but have not been tried; the one difference for old systemd is marked in step 5.
+Ubuntu 20.04 (`.deb`, systemd 245) and CentOS 7 (`.rpm`, systemd 219), both on 64-bit Intel/AMD. The 64-bit ARM packages exist in the same release and use the same steps, but **have not been tried**. Other Debian, Ubuntu, RHEL, AlmaLinux and Rocky releases are expected to work with the same steps but have not been tried; the one difference for old systemd is marked in step 5.
 :::
 
 :::caution[Production servers]
@@ -44,30 +44,37 @@ wc -l services-before.txt
 
 ## 2. Download and verify the package
 
-Use the package that matches your OS. Version `0.164.0` is the one this guide was tested with.
+First let the server tell you which package it needs: the CPU architecture and the package type (`.deb` or `.rpm`).
 
 ```bash
 cd /root/mindops-agent
-BASE=https://github.com/open-telemetry/opentelemetry-collector-releases/releases/download/v0.164.0
-# Debian / Ubuntu:
-curl -fLO $BASE/otelcol-contrib_0.164.0_linux_amd64.deb
-# RHEL / CentOS / AlmaLinux / Rocky (use this line instead):
-# curl -fLO $BASE/otelcol-contrib_0.164.0_linux_amd64.rpm
+case "$(uname -m)" in x86_64) ARCH=amd64 ;; aarch64) ARCH=arm64 ;; *) ARCH="" ;; esac
+if command -v dpkg >/dev/null 2>&1; then EXT=deb; elif command -v rpm >/dev/null 2>&1; then EXT=rpm; else EXT=""; fi
+echo "architecture: ${ARCH:-unsupported ($(uname -m))}   package type: ${EXT:-unsupported}"
 ```
 
-Check the checksum before you install:
+**Expected:** for example `architecture: amd64   package type: deb`. If either says `unsupported`, **stop**: this guide covers 64-bit Intel/AMD (`x86_64`) and 64-bit ARM (`aarch64`) servers with `dpkg` (Debian, Ubuntu) or `rpm` (RHEL, CentOS, AlmaLinux, Rocky).
+
+Download the package and its checksum, and compare them. Version `0.164.0` is the one this guide was tested with.
 
 ```bash
-# Debian / Ubuntu:
-echo "1995260c54cf5d74964a85e5e7d27834bb9a252c87a2582a4fb6a6c34565a90d  otelcol-contrib_0.164.0_linux_amd64.deb" | sha256sum -c
-# RHEL / CentOS:
-# echo "c79d8f9faea63c43265ea027f3c7c6e72f42d1a54e90be6b8d1fe531b1ad8fdc  otelcol-contrib_0.164.0_linux_amd64.rpm" | sha256sum -c
+BASE=https://github.com/open-telemetry/opentelemetry-collector-releases/releases/download/v0.164.0
+PKG="otelcol-contrib_0.164.0_linux_${ARCH:?unsupported CPU architecture}.${EXT:?unsupported package system}"
+curl -fLO "$BASE/$PKG" && curl -fLO "$BASE/$PKG.sha256"
+echo "$(cat $PKG.sha256)  $PKG" | sha256sum -c
 ```
 
-**Expected:** `...: OK`. If it says `FAILED`, delete the file and download again. Do not install it.
+**Expected:** `otelcol-contrib_0.164.0_linux_...: OK`. If it says `FAILED`, delete the files and download again. Do not install the package.
+
+The checksum file comes from the same release, so it detects a damaged download. To compare against a value you already trust, these are the published values for the 64-bit Intel/AMD packages:
+
+| Package | `sha256` |
+|---|---|
+| `otelcol-contrib_0.164.0_linux_amd64.deb` | `1995260c54cf5d74964a85e5e7d27834bb9a252c87a2582a4fb6a6c34565a90d` |
+| `otelcol-contrib_0.164.0_linux_amd64.rpm` | `c79d8f9faea63c43265ea027f3c7c6e72f42d1a54e90be6b8d1fe531b1ad8fdc` |
 
 :::tip[Server without internet]
-Download the file on another computer, compare the checksum there, then copy it to `/root/mindops-agent/` and run the checksum command on the server again.
+Download the package and its `.sha256` file on another computer, copy both to `/root/mindops-agent/`, then run the architecture block and the last line of the download block on the server. The `PKG` name must match the file you copied.
 :::
 
 ## 3. Install the package without restarting anything
@@ -78,7 +85,8 @@ First **simulate** the install and read what it would change:
 
 ```bash
 cd /root/mindops-agent
-NEEDRESTART_MODE=l DEBIAN_FRONTEND=noninteractive apt-get install -s ./otelcol-contrib_0.164.0_linux_amd64.deb | grep -E '^(Inst|Remv)'
+PKG=$(ls otelcol-contrib_0.164.0_linux_*.deb | head -1); echo "package: $PKG"
+NEEDRESTART_MODE=l DEBIAN_FRONTEND=noninteractive apt-get install -s ./$PKG | grep -E '^(Inst|Remv)'
 ```
 
 **Expected:** only `Inst otelcol-contrib ...`. If you see `Remv` or other packages, stop.
@@ -86,7 +94,7 @@ NEEDRESTART_MODE=l DEBIAN_FRONTEND=noninteractive apt-get install -s ./otelcol-c
 Install, and **stop the agent immediately**:
 
 ```bash
-NEEDRESTART_MODE=l DEBIAN_FRONTEND=noninteractive apt-get install -y ./otelcol-contrib_0.164.0_linux_amd64.deb
+NEEDRESTART_MODE=l DEBIAN_FRONTEND=noninteractive apt-get install -y ./$PKG
 systemctl stop otelcol-contrib
 systemctl is-active otelcol-contrib
 ss -tln | grep -E ':(4317|4318|14268|14250|9411|55679|1777|8888|13133) ' || echo "agent ports free"
@@ -103,8 +111,9 @@ The Debian package starts the agent right after installation **with its default 
 
 ```bash
 cd /root/mindops-agent
-rpm -ivh --test ./otelcol-contrib_0.164.0_linux_amd64.rpm
-rpm -ivh ./otelcol-contrib_0.164.0_linux_amd64.rpm
+PKG=$(ls otelcol-contrib_0.164.0_linux_*.rpm | head -1); echo "package: $PKG"
+rpm -ivh --test ./$PKG
+rpm -ivh ./$PKG
 systemctl stop otelcol-contrib 2>/dev/null; systemctl is-active otelcol-contrib
 ```
 
