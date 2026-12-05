@@ -49,7 +49,7 @@ service:
 ```
 
 :::note
-A self-hosted MindOps deployment needs no ingestion key. On the same host, send to `localhost:4317` (OTLP gRPC) or `localhost:4318` (OTLP HTTP).
+A self-hosted MindOps deployment needs no ingestion key. On the same host, send to `localhost:4317` (OTLP gRPC) or `localhost:4318` (OTLP HTTP). From another server, see [Where Agents Send Data](/mindops-docs/collection-agents/endpoint-and-access/).
 :::
 
 ## The Docker /hostfs gotcha

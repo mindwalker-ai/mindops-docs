@@ -56,7 +56,7 @@ processors:
 ```yaml
 exporters:
   otlp/mindops:
-    endpoint: mindops:4317
+    endpoint: <mindops-address>:4317   # see "Where Agents Send Data"
     tls:
       insecure: true         # in-network; enable TLS across boundaries
     retry_on_failure:
@@ -89,7 +89,9 @@ Add a `debug` exporter to a pipeline temporarily to print records to the Collect
 :::
 
 :::note
-The MindOps OTLP endpoint requires no ingestion key for self-hosted deployments — no auth header is needed in the exporter. The UI is reachable at `http://localhost:8080`.
+The component names on this page are those of older collector releases; collector `0.164.0` spells them `host_metrics`, `file_log`, `resource_detection` and `otlp_http` (list yours with `otelcol-contrib components`).
+
+The MindOps OTLP endpoint requires no ingestion key for self-hosted deployments — no auth header is needed in the exporter. The UI is reachable at `http://localhost:8080`. If MindOps sits behind its reverse proxy, send over HTTPS from an allowed network instead: see [Where Agents Send Data](/mindops-docs/collection-agents/endpoint-and-access/).
 :::
 
 This same structure scales from a single [Docker container](/mindops-docs/collection-agents/docker/) to a [Kubernetes gateway](/mindops-docs/collection-agents/kubernetes/). For volume control, add a [filter processor](/mindops-docs/traces/drop-spans/) or [tail sampling](/mindops-docs/traces/tail-sampling/) to the traces pipeline.

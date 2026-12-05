@@ -77,7 +77,9 @@ endpoint on `:4317` or the HTTP endpoint on `:4318`.
 :::note
 On a self-hosted MindOps deployment you do **not** need an ingestion key. Send
 straight to OTLP `:4317` (gRPC) or `:4318` (HTTP). Authentication headers are
-only required for managed/cloud setups.
+only required for managed/cloud setups. If MindOps is behind its reverse proxy, send
+over HTTPS from an allowed network: see
+[Where Agents Send Data](/mindops-docs/collection-agents/endpoint-and-access/).
 :::
 
 :::tip

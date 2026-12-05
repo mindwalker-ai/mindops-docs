@@ -58,6 +58,8 @@ You can begin on Docker Standalone and migrate later. Because telemetry lives in
 
 :::note
 Self-hosted MindOps needs **no ingestion key**. Applications send OTLP straight to ports `4317`/`4318` without an auth header.
+
+If MindOps is installed behind its reverse proxy, ports `4317`/`4318` are published on the MindOps host only, and other servers send OTLP over HTTPS (port 443) from networks you allow. See [Where Agents Send Data](/mindops-docs/collection-agents/endpoint-and-access/).
 :::
 
 ## After you install

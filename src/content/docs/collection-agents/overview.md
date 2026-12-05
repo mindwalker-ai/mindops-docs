@@ -1,6 +1,8 @@
 ---
 title: Collector Overview
 description: What the OpenTelemetry Collector is, the agent and gateway deployment patterns, and why every signal should flow through it before reaching MindOps.
+sidebar:
+  order: 1
 ---
 
 The OpenTelemetry Collector is a vendor-neutral pipeline that receives telemetry, processes it, and exports it onward. In a MindOps deployment it sits between your applications and the backend: your services speak OTLP to a Collector, the Collector does the cleanup and batching, and it forwards everything to MindOps.
@@ -49,4 +51,6 @@ See [Why Use a Collector](/mindops-docs/collection-agents/why-use-collector/) fo
 
 ## Connecting to MindOps
 
-MindOps exposes OTLP over gRPC on `:4317` and HTTP on `:4318`. A self-hosted instance needs **no ingestion key** — your Collector exports straight to the OTLP endpoint with no auth header required.
+MindOps exposes OTLP over gRPC on `:4317` and HTTP on `:4318`. A self-hosted instance needs **no ingestion key**: there is no auth header. Depending on how MindOps was installed, the Collector sends either straight to those ports or over HTTPS through the MindOps reverse proxy, which accepts data only from allowed networks. See [Where Agents Send Data](/mindops-docs/collection-agents/endpoint-and-access/) to tell which applies to you.
+
+To monitor a Linux server, follow [Install the Agent on a Linux Server](/mindops-docs/collection-agents/linux-agent/).
