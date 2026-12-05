@@ -421,7 +421,7 @@ A busy mail server (about 37 log lines per second) used about 1% CPU and 260 MB 
 
 ## 9. Add more log files (optional)
 
-The base file collects the journal. For application log files, add a **module**: a second configuration file that adds one receiver and one pipeline. Example for `/var/log/myapp/*.log`:
+The base file collects the journal. For NGINX, Apache, MySQL, MariaDB and PostgreSQL there are ready-made modules: see [What Is on Your Server?](/mindops-docs/collection-agents/modules/overview/). For any other application log files, add a **module**: a second configuration file that adds one receiver and one pipeline. Example for `/var/log/myapp/*.log`:
 
 ```bash
 cat > /etc/otelcol-contrib/modul-myapp.yaml <<'EOF'

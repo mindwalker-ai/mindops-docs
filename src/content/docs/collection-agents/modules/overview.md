@@ -1,0 +1,53 @@
+---
+title: What Is on Your Server?
+description: Find out what runs on a server, which MindOps agent module each service needs, and how modules are added to the base agent.
+sidebar:
+  order: 1
+---
+
+The base agent from [Install the Agent on a Linux Server](/mindops-docs/collection-agents/linux-agent/) is the same on every server: host metrics and system logs. What differs from server to server is **what runs on it**: a web server, a database, an application that writes its own log files. Each of those gets a **module**: one small file that adds the receivers and pipeline for that service. The base file is never edited.
+
+## 1. Find out what runs on this server
+
+```bash
+systemctl list-units --type=service --state=running --no-pager --no-legend | awk '{print $1}' | grep -Ei 'nginx|apache2|httpd|mysql|mariadb|postgres|docker|podman|php|tomcat|redis' || echo "none of the known services found"
+ss -tlnp | awk 'NR>1 {print $4, $6}' | sort -u
+ls -d /var/log/nginx /var/log/apache2 /var/log/httpd 2>/dev/null
+```
+
+The first command lists known services that are running, the second lists every listening port with its process, and the third shows which web server log folders exist.
+
+## 2. Pick the modules
+
+| You found | Add | What you get |
+|---|---|---|
+| `nginx` | [NGINX module](/mindops-docs/collection-agents/modules/nginx/) | Connection and request metrics, access and error logs |
+| `apache2` or `httpd` | [Apache module](/mindops-docs/collection-agents/modules/apache/) | Request and worker metrics, access and error logs |
+| `mysql` or `mariadb` | [MySQL and MariaDB module](/mindops-docs/collection-agents/modules/mysql/) | Connections, queries, buffer pool, locks, replication |
+| `postgresql` | [PostgreSQL module](/mindops-docs/collection-agents/modules/postgresql/) | Backends, commits, rollbacks, database size |
+| An application that writes log files | Step 9 of [Install the Agent](/mindops-docs/collection-agents/linux-agent/#9-add-more-log-files-optional) | Its log lines, with the file name as a label |
+| An application you wrote (Java, Python, Node.js, Go, ...) | [Instrumentation](/mindops-docs/instrumentation/overview/) | Traces, and from them the Services view |
+
+Add the modules one at a time, and check each one in MindOps before the next. A server with a web server **and** a database gets two modules.
+
+:::note[Not covered yet]
+Docker containers, mail servers, and tracing for older PHP versions have no module page yet. Until they do, install the base agent and use step 9 to collect their log files.
+:::
+
+## How a module works
+
+A module is one file, `/etc/otelcol-contrib/<name>.yaml`, plus one `--config=` entry in `OTELCOL_OPTIONS`. The pages in this section give you the file and the registration command; the registration block is always the same and is safe to run twice:
+
+- It adds the module to `/etc/otelcol-contrib/mindops.env` only if it is not there yet.
+- It runs `validate` first. If the configuration is wrong, the agent is **not** restarted and keeps running with the old one.
+
+**Order matters only for cleanup modules.** A cleanup module (for example one that removes query strings from web logs) replaces the processor list of the pipeline of the module before it, so register it **after** that module.
+
+## Check the agent before adding anything
+
+```bash
+systemctl is-active otelcol-contrib
+curl -s --max-time 2 127.0.0.1:13133; echo
+```
+
+**Expected:** `active` and `{"status":"Server available",...}`. If not, fix that first: [Agent Troubleshooting](/mindops-docs/collection-agents/agent-troubleshooting/).

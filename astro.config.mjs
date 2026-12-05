@@ -31,7 +31,16 @@ export default defineConfig({
 				{ label: 'Setup & Install', items: [{ autogenerate: { directory: 'install' } }] },
 				{ label: 'Manage', items: [{ autogenerate: { directory: 'manage' } }] },
 				{ label: 'Identity & Access', items: [{ autogenerate: { directory: 'identity-access' } }] },
-				{ label: 'Collection Agents', items: [{ autogenerate: { directory: 'collection-agents' } }] },
+				{
+					label: 'Collection Agents',
+					items: [
+						'collection-agents/overview', 'collection-agents/linux-agent',
+						'collection-agents/endpoint-and-access', 'collection-agents/agent-troubleshooting',
+						{ label: 'Server Modules', items: [{ autogenerate: { directory: 'collection-agents/modules' } }] },
+						'collection-agents/collector-configuration', 'collection-agents/vm',
+						'collection-agents/docker', 'collection-agents/kubernetes', 'collection-agents/why-use-collector',
+					],
+				},
 				{ label: 'Application Monitoring (APM)', items: [{ autogenerate: { directory: 'instrumentation' } }] },
 				{ label: 'APM Views', items: [{ autogenerate: { directory: 'apm' } }] },
 				{ label: 'Distributed Tracing', items: [{ autogenerate: { directory: 'traces' } }] },
