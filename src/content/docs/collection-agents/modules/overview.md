@@ -29,12 +29,14 @@ The first command lists known services that are running, the second lists every 
 | Any server with web or application services | [Service Status module](/mindops-docs/collection-agents/modules/service-status/) (systemd 245 or newer) | `active` or `failed` for each service you list |
 | A web application served from this server | [Local Web Check module](/mindops-docs/collection-agents/modules/local-web-check/) | Whether the site answers from inside the server, and how fast |
 | An application that writes log files | Step 9 of [Install the Agent](/mindops-docs/collection-agents/linux-agent/#9-add-more-log-files-optional) | Its log lines, with the file name as a label |
+| A PHP application you cannot instrument with the extension (older PHP, no Composer) | [PHP tracing without an extension](/mindops-docs/collection-agents/modules/php-tracing/) | The application in Services, one trace per sampled request |
+| Software that cannot send traces (mail server, vendor application, database) | [Synthetic probes](/mindops-docs/collection-agents/modules/synthetic-probe/) | The service in Services and Traces: does it answer, and how fast |
 | An application you wrote (Java, Python, Node.js, Go, ...) | [Instrumentation](/mindops-docs/instrumentation/overview/) | Traces, and from them the Services view |
 
 Add the modules one at a time, and check each one in MindOps before the next. A server with a web server **and** a database gets two modules.
 
 :::note[Not covered yet]
-Docker containers, Zimbra mailbox and LDAP servers, and tracing for older PHP versions have no module page yet. Until they do, install the base agent and use step 9 to collect their log files.
+Docker containers and Zimbra mailbox and LDAP servers have no module page yet. Until they do, install the base agent and use step 9 to collect their log files.
 :::
 
 ## How a module works
