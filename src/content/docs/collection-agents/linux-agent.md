@@ -20,7 +20,7 @@ Every step ends with **the result you should see**. If a step does not show it, 
 | A name for the server's role | Step 5 |
 
 :::note[Tested on]
-Ubuntu 20.04 and 22.04 (`.deb`, systemd 245 and newer) and CentOS 7 (`.rpm`, systemd 219). Other Debian, Ubuntu, RHEL, AlmaLinux and Rocky releases use the same steps; the one difference for old systemd is marked in step 5.
+Ubuntu 20.04 (`.deb`, systemd 245) and CentOS 7 (`.rpm`, systemd 219). Other Debian, Ubuntu, RHEL, AlmaLinux and Rocky releases are expected to work with the same steps but have not been tried; the one difference for old systemd is marked in step 5.
 :::
 
 :::caution[Production servers]
