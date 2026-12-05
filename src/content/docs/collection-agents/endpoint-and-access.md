@@ -86,7 +86,7 @@ The certificate is valid for the name it was issued for. If it was issued for an
 This is done by the **MindOps administrator**, on the MindOps server. Set `MINDOPS_OTLP_ALLOW` to a space-separated list of networks (CIDR notation) or to `private_ranges`, for example:
 
 ```text
-MINDOPS_OTLP_ALLOW=192.168.112.0/24 10.20.0.0/16
+MINDOPS_OTLP_ALLOW=192.0.2.0/24 198.51.100.0/24
 ```
 
 Then restart the proxy so it reads the new value. Check from a monitored server with the `curl` test above: `HTTP 403` must change to `HTTP 200`.

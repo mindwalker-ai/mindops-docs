@@ -25,13 +25,16 @@ The first command lists known services that are running, the second lists every 
 | `apache2` or `httpd` | [Apache module](/mindops-docs/collection-agents/modules/apache/) | Request and worker metrics, access and error logs |
 | `mysql` or `mariadb` | [MySQL and MariaDB module](/mindops-docs/collection-agents/modules/mysql/) | Connections, queries, buffer pool, locks, replication |
 | `postgresql` | [PostgreSQL module](/mindops-docs/collection-agents/modules/postgresql/) | Backends, commits, rollbacks, database size |
+| `/opt/zimbra` (a Zimbra proxy or MTA server) | [Zimbra module](/mindops-docs/collection-agents/modules/zimbra/) | Port checks, proxy access log, antivirus update log, masked mail logs |
+| Any server with web or application services | [Service Status module](/mindops-docs/collection-agents/modules/service-status/) (systemd 245 or newer) | `active` or `failed` for each service you list |
+| A web application served from this server | [Local Web Check module](/mindops-docs/collection-agents/modules/local-web-check/) | Whether the site answers from inside the server, and how fast |
 | An application that writes log files | Step 9 of [Install the Agent](/mindops-docs/collection-agents/linux-agent/#9-add-more-log-files-optional) | Its log lines, with the file name as a label |
 | An application you wrote (Java, Python, Node.js, Go, ...) | [Instrumentation](/mindops-docs/instrumentation/overview/) | Traces, and from them the Services view |
 
 Add the modules one at a time, and check each one in MindOps before the next. A server with a web server **and** a database gets two modules.
 
 :::note[Not covered yet]
-Docker containers, mail servers, and tracing for older PHP versions have no module page yet. Until they do, install the base agent and use step 9 to collect their log files.
+Docker containers, Zimbra mailbox and LDAP servers, and tracing for older PHP versions have no module page yet. Until they do, install the base agent and use step 9 to collect their log files.
 :::
 
 ## How a module works
