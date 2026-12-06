@@ -133,7 +133,7 @@
 <div class="sl-heading-wrapper level-h2"><h2 id="download-a-report">Download a report</h2><a class="sl-anchor-link" href="#download-a-report"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Download a report”</span></a></div>
 <p><strong>Unduh laporan RCA</strong> (download RCA report) in a conversation saves the conversation’s findings and evidence as a file. The report is masked the same way as uploaded log files.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="language-model">Language model</h2><a class="sl-anchor-link" href="#language-model"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Language model”</span></a></div>
-<p>Mindy’s answers come from a language model. Without one, Mindy does not stop working, but every answer is a <strong>built-in example</strong> about services that are not yours. Configure exactly one of these on the Mindy service:</p>
+<p>Mindy’s answers come from a language model. Without one, every question gets the notice <em>Mindy belum tersambung ke model bahasa</em> (Mindy is not connected to a language model), and the Mindy service log says <code dir="auto">no language model configured</code> at start. Older versions answered with a built-in example about services that are not yours instead. Configure exactly one of these on the Mindy service:</p>
 <table>
 <thead>
 <tr>
@@ -201,8 +201,13 @@
 <td>Set it to the MindOps server address as seen from Mindy</td>
 </tr>
 <tr>
+<td>Every question gets <em>Mindy belum tersambung ke model bahasa</em></td>
+<td>No language model configured</td>
+<td>Configure a <a href="#language-model">language model</a></td>
+</tr>
+<tr>
 <td>Answers are about services you do not have</td>
-<td>No language model configured, or an older Mindy version and a message with <em>restart</em> or <em>fix</em></td>
+<td>An older Mindy version without a language model, or with a message containing <em>restart</em> or <em>fix</em></td>
 <td>Configure a <a href="#language-model">language model</a>; update Mindy</td>
 </tr>
 <tr>
