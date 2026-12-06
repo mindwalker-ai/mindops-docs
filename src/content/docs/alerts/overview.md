@@ -13,7 +13,7 @@ MindOps can alert on any signal — metrics, logs, traces, and exceptions.
 - **Trace-based** — latency or error-rate thresholds derived from traces.
 - **Exceptions-based** — fire when the number of exceptions crosses a threshold.
 
-There is no anomaly-based alert type; see [Alert Types](/mindops-docs/alerts/alert-types/#not-available).
+Anomaly alerts (against what is normal for this time of day) are metric alerts on the score of the [Anomaly Engine](/mindops-docs/aiops/anomaly-engine/); see [Alert Types](/mindops-docs/alerts/alert-types/#not-in-the-list-of-types).
 
 ## Anatomy of an alert
 

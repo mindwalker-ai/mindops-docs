@@ -1,15 +1,18 @@
 ---
 title: Anomaly & Exceptions Alerts
-description: Exceptions alerts in MindOps, built on a ClickHouse query over captured exceptions; and why there is no anomaly alert type.
+description: Anomaly alerts through the Mindy seasonal scan, and exceptions alerts built on a ClickHouse query over captured exceptions.
 ---
 
-## Anomaly alerts: not available
+## Anomaly alerts
 
-:::caution[Not available in MindOps]
-MindOps has no anomaly-based alert type (an alert that learns a baseline and fires on deviation). When you create an alert, the choices are **Metrics**, **Logs**, **Traces** and **Exceptions**.
-:::
+There is no separate *Anomaly* choice when you create an alert: the choices are **Metrics**, **Logs**, **Traces** and **Exceptions**. Anomaly alerts are built in two steps instead:
 
-For signals with a daily rhythm, a fixed threshold often works when you compare against a longer window, for example "error rate above 5% for 10 minutes" instead of "above 1% right now". See [Building Metric, Log & Trace Alerts](/mindops-docs/alerts/metric-log-trace-alerts/).
+1. The [Anomaly Engine](/mindops-docs/aiops/anomaly-engine/) of the Mindy service scores every service against what is normal for this time of day, for latency, error rate and traffic, and exports the score as the metric `mindops.anomaly.score`.
+2. A **Metrics** alert fires on that score.
+
+The setup, the settings and the two ready-made alert definitions are in [Anomaly Engine: seasonal scan and anomaly alerts](/mindops-docs/aiops/anomaly-engine/#seasonal-scan-and-anomaly-alerts). This needs the Mindy service.
+
+Without Mindy, use a fixed threshold over a longer window, for example "error rate above 5% for 10 minutes" instead of "above 1% right now". See [Building Metric, Log & Trace Alerts](/mindops-docs/alerts/metric-log-trace-alerts/).
 
 ## Exceptions alerts
 

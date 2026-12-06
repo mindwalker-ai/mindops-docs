@@ -72,6 +72,7 @@ export default defineConfig({
 				},
 				{ label: 'Querying Data', items: [{ autogenerate: { directory: 'querying' } }] },
 				{ label: 'Alerts', items: [{ autogenerate: { directory: 'alerts' } }] },
+				{ label: 'Mindy & AIOps', items: [{ autogenerate: { directory: 'aiops' } }] },
 				{ label: 'Exceptions', items: [{ autogenerate: { directory: 'exceptions' } }] },
 				{ label: 'Infrastructure Monitoring', items: [{ autogenerate: { directory: 'infrastructure' } }] },
 				{ label: 'AWS Monitoring', items: [{ autogenerate: { directory: 'aws-monitoring' } }] },

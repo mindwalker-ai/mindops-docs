@@ -27,6 +27,9 @@ never locked into a proprietary agent or format.
   them to Slack, PagerDuty, Opsgenie, Microsoft Teams, email, or a webhook.
 - **Exception monitoring** — Automatically capture and group application exceptions, tied
   back to the trace that produced them.
+- **Mindy & AIOps** — An assistant that answers questions from your telemetry, an incident
+  queue, a service map, and anomaly detection against the usual time-of-day pattern. See
+  [Mindy & AIOps](/mindops-docs/aiops/overview/).
 
 ## How MindOps is built
 

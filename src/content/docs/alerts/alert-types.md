@@ -34,9 +34,9 @@ Exceptions alerts count the exceptions captured by your instrumentation, per ser
 Pair an exceptions alert on one critical service with a trace alert for "error rate" to catch both specific failures and broad regressions.
 :::
 
-## Not available
+## Not in the list of types
 
-- **Anomaly alerts** (a learned baseline): MindOps has no such alert type. See [Anomaly alerts: not available](/mindops-docs/alerts/anomaly-and-exceptions-alerts/#anomaly-alerts-not-available).
+- **Anomaly alerts** (a learned baseline): not a separate type. They are **Metrics** alerts on the score of the [Anomaly Engine](/mindops-docs/aiops/anomaly-engine/), which needs the Mindy service. See [Anomaly alerts](/mindops-docs/alerts/anomaly-and-exceptions-alerts/#anomaly-alerts).
 - **Apdex alerts:** Apdex is shown per service in **Services**, but it is not an alert type. Alert on latency with a trace alert instead.
 
 ## Choosing quickly
