@@ -58,7 +58,7 @@ Use **Attach log file** in the message box, up to **10 MB** per file. Before Min
 
 ## Language model
 
-Mindy's answers come from a language model. Without one, Mindy does not stop working, but every answer is a **built-in example** about services that are not yours. Configure exactly one of these on the Mindy service:
+Mindy's answers come from a language model. Without one, every question gets the notice *Mindy belum tersambung ke model bahasa* (Mindy is not connected to a language model), and the Mindy service log says `no language model configured` at start. Older versions answered with a built-in example about services that are not yours instead. Configure exactly one of these on the Mindy service:
 
 | Model | Variables |
 |---|---|
@@ -83,5 +83,6 @@ With a hosted model, the telemetry Mindy reads to answer a question is sent to t
 | No **Mindy** in the menu | `SIGNOZ_GLOBAL_AI__ASSISTANT__URL` not set on the MindOps server, or not a valid URL | Set it and restart the MindOps server |
 | Mindy opens but every request fails | The reverse proxy does not forward `/api/v1/assistant/*` to Mindy, or the Mindy service is down | Check the proxy rule and that Mindy is running |
 | Mindy requests fail with 401 while MindOps works | `MINDOPS_SIGNOZ_API_URL` is wrong or not reachable from Mindy | Set it to the MindOps server address as seen from Mindy |
-| Answers are about services you do not have | No language model configured, or an older Mindy version and a message with *restart* or *fix* | Configure a [language model](#language-model); update Mindy |
+| Every question gets *Mindy belum tersambung ke model bahasa* | No language model configured | Configure a [language model](#language-model) |
+| Answers are about services you do not have | An older Mindy version without a language model, or with a message containing *restart* or *fix* | Configure a [language model](#language-model); update Mindy |
 | Answers take long or time out | Slow model | Raise `MINDOPS_LLM_TIMEOUT_SECONDS`, keep `MINDOPS_LLM_THINKING=disabled` |

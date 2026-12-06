@@ -71,4 +71,4 @@ Settings are read only at start. After changing the `.env` file, **re-create** t
 1. Log on to MindOps. **Mindy** appears in the menu.
 2. Open **Topology**. You see your own services, or *No dependency edges yet* if no service has called another in the last 30 minutes.
 3. Open **Incidents**. You see your own services, or *No open problems*.
-4. Ask Mindy a question about one of your services. If the answer is about services you do not have, the language model is not configured (see [Mindy](/mindops-docs/aiops/mindy/#language-model)).
+4. Ask Mindy a question about one of your services. The answer should be about that service. *Mindy belum tersambung ke model bahasa* means the language model is not configured (see [Mindy](/mindops-docs/aiops/mindy/#language-model)).
