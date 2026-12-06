@@ -1,77 +1,73 @@
 ---
 title: Resetting the Admin Password
-description: How to reset the administrator or root password on a self-hosted MindOps instance when access is lost.
+description: How a user or administrator gets back into MindOps - reset link from another administrator, self-service reset, an account lock, and the break-glass reset of the root account when the only administrator is locked out.
 ---
 
-If you have lost the password for an administrator account, or inherited a MindOps instance without working credentials, you can reset access directly against the metadata database. User accounts live in Postgres, so recovery happens there.
+Pick the first case that fits. Each one needs less access than the next.
+
+| Situation | What to do | Needs |
+|---|---|---|
+| A user forgot the password, and another administrator can log on | [1. Reset link from an administrator](#1-reset-link-from-an-administrator) | another administrator |
+| A user forgot the password, and e-mail is set up | [2. Forgot password on the log-on page](#2-forgot-password-on-the-log-on-page) | working e-mail |
+| The account is locked after wrong passwords | [3. Account locked](#3-account-locked) | nothing, or another administrator |
+| The **only** administrator cannot log on | [4. Break-glass: reset the root account](#4-break-glass-reset-the-root-account) | access to the MindOps server's settings and a restart |
+
+## 1. Reset link from an administrator
+
+1. Another administrator opens **Settings → Members** and opens the user.
+2. **Generate Password Reset Link**, then copy it.
+3. Hand the link to the user through a channel you trust. It works once and is valid for 6 hours by default.
+
+Using the link ends every open session of that account. This works whether or not e-mail is set up.
+
+## 2. Forgot password on the log-on page
+
+On the log-on page, **Forgot password?** sends a reset link to the account's e-mail address. It needs e-mail to be set up: see [E-mail for invitations and password resets](/mindops-docs/manage/configuration/#e-mail-for-invitations-and-password-resets). With e-mail off nothing is sent; use case 1.
+
+## 3. Account locked
+
+After 3 wrong passwords in a row (the default) the account is locked for 15 minutes, and every log-on attempt gets the same answer as a wrong password.
+
+- **Wait:** the lock ends by itself after 15 minutes.
+- **Sooner:** an administrator opens **Settings → Members**, opens the user, **Unlock Account**.
+
+If an account keeps getting locked, someone is guessing its password: the Security log (**Settings → Security log**) shows the client address of each attempt. Block that address at your firewall or reverse proxy.
+
+## 4. Break-glass: reset the root account
+
+Use this only when no administrator can log on. MindOps sets the password of the **root** administrator from its configuration at start.
 
 :::caution
-This procedure requires shell access to the host running MindOps and direct access to the Postgres metadata database. Anyone who can do this effectively controls the instance, so restrict and audit who has it.
+Anyone who can change the MindOps server's settings and restart it can take over the instance this way. Restrict who has that access, and record every use.
 :::
 
-## Before you begin
+**Before you start:** back up the MindOps server's data volume (it holds the user accounts), and find two values:
 
-- Identify the email address of the account you need to recover.
-- Confirm you can run commands against the MindOps stack (for example via `docker compose`).
-- Take a quick Postgres backup so you can undo a mistake:
+- the **e-mail address** of the administrator account you want to recover;
+- the **organization name** exactly as it exists in MindOps. If the name does not match, MindOps creates a **new, empty organization** instead of recovering yours.
 
-  ```bash
-  docker compose exec postgres pg_dump -U mindops mindops > mindops-meta-before-reset.sql
-  ```
+**Steps:**
 
-## Option 1: Reset from the UI (preferred)
-
-If **any** administrator account still works, the simplest path is to log in with it and reset the other user from the people management screen:
-
-1. Sign in at `http://localhost:8080` as a working admin.
-2. Open the user management area under settings.
-3. Select the locked-out user and trigger a password reset or send a new invite.
-
-This requires SMTP for email-based resets. See [Inviting team members](/mindops-docs/identity-access/invite-team-members/) for SMTP setup.
-
-## Option 2: Reset via the database
-
-Use this when no administrator login works at all.
-
-1. Open a database shell:
+1. Add these variables to the MindOps server's environment (see [Server Configuration](/mindops-docs/manage/configuration/) for how variables are read):
 
    ```bash
-   docker compose exec postgres psql -U mindops mindops
+   SIGNOZ_USER_ROOT_ENABLED=true
+   SIGNOZ_USER_ROOT_ORG_NAME=<the existing organization name>
+   SIGNOZ_USER_ROOT_EMAIL=<the administrator's e-mail address>
+   SIGNOZ_USER_ROOT_PASSWORD=<the new password>
    ```
 
-2. Find the account you want to recover:
+   The password must meet the password rules (12 characters by default, upper and lower case, a number and a symbol, and no part of the user's name or e-mail). If it does not, the server does not start and its log says why.
+2. Restart the MindOps server. At start it makes that account the root administrator, sets its password, and ends any lock on it.
+3. Log on with the e-mail address and the new password.
+4. **Remove the four variables and restart again.** While `SIGNOZ_USER_ROOT_ENABLED=true` is set, the root account's password is managed by the configuration and cannot be changed in the user interface.
 
-   ```sql
-   SELECT id, email, created_at FROM users ORDER BY created_at;
-   ```
+**Which account is changed:**
 
-3. Apply a new password using the same hashing scheme MindOps expects. The exact column and hashing helper depend on your version, so prefer the supported reset path your release ships (often a CLI subcommand on the server container):
+- **No root account yet** (the usual case the first time): the account with that e-mail address becomes the root administrator. If no account has that address, a new root administrator is created.
+- **A root account already exists** (from an earlier break-glass reset): that root account gets the new password, **and its e-mail address is changed to the one you set**. To keep its address, set `SIGNOZ_USER_ROOT_EMAIL` to the root account's current address.
 
-   ```bash
-   docker compose exec mindops mindops users reset-password \
-     --email you@example.com
-   ```
+## After any reset
 
-   The command prompts for a new password and writes a correctly hashed value.
-
-:::note
-Always prefer a built-in reset command over hand-editing the hash column. Writing a raw value with the wrong algorithm or salt will silently lock the account further.
-:::
-
-## After resetting
-
-1. Log in immediately and confirm access.
-2. Rotate the password again from the UI so the final value never appears in shell history.
-3. Clear your shell history if any plaintext password was typed:
-
-   ```bash
-   history -c
-   ```
-
-4. Delete the temporary backup once you have verified everything works.
-
-## Preventing future lockouts
-
-- Keep at least two administrator accounts so a single lost password is never fatal.
-- Configure [SSO](/mindops-docs/identity-access/sso-oidc/) so account recovery flows through your identity provider.
-- Store break-glass credentials in a shared secret manager, not in one person's head.
+- Ask the user to change the password at the next log-on if it was sent through a shared channel.
+- Check the Security log for log-ons you do not expect.

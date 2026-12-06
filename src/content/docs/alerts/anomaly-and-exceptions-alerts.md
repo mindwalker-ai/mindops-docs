@@ -1,78 +1,57 @@
 ---
 title: Anomaly & Exceptions Alerts
-description: Use anomaly alerts with an automatic baseline and deviation bands, and exceptions alerts for new or frequent exceptions - and learn when each one fits best.
+description: Exceptions alerts in MindOps, built on a ClickHouse query over captured exceptions; and why there is no anomaly alert type.
 ---
 
-Some problems do not respect a fixed threshold. Traffic that triples every morning, or a crash that has never been seen before, need alerts that adapt. MindOps offers two such types: anomaly alerts and exceptions alerts.
+## Anomaly alerts: not available
 
-## Anomaly alerts
-
-An anomaly alert compares a live metric against a baseline that MindOps learns from history, then fires when the value strays outside an allowed band.
-
-### How the baseline works
-
-MindOps studies the metric's recent behavior, including its daily and weekly rhythm, to predict an expected value for each moment. Instead of one flat line, you get a moving prediction that already accounts for the lunchtime rush or the quiet weekend.
-
-### Deviation and sensitivity
-
-You configure how far the live value may stray before it counts as anomalous, expressed as a number of deviations from the baseline. A tighter band catches subtle drift but pages more often; a wider band only reacts to dramatic swings.
-
-| Setting | Effect |
-|---------|--------|
-| Deviation (z) | How many standard deviations define the edge of "normal" |
-| Direction | Alert above, below, or on either side of the baseline |
-| For duration | How long the deviation must persist before firing |
-| Seasonality | The rhythm to learn (hourly, daily, weekly) |
-
-```text
-Anomaly rule: checkout request rate
-  baseline: weekly seasonality
-  deviation: 3
-  direction: below baseline   # detect a traffic drop-off
-  for: 10 minutes
-  severity: warning
-```
-
-:::tip
-Anomaly alerts are perfect for business metrics like sign-ups or orders, where a sudden drop matters more than any absolute number.
+:::caution[Not available in MindOps]
+MindOps has no anomaly-based alert type (an alert that learns a baseline and fires on deviation). When you create an alert, the choices are **Metrics**, **Logs**, **Traces** and **Exceptions**.
 :::
 
-### When to use anomaly alerts
-
-- The metric is seasonal or bursty and a static threshold mis-fires.
-- You care about relative change ("much higher than usual") not an exact value.
-- You want one rule to cover a metric whose normal range drifts over time.
+For signals with a daily rhythm, a fixed threshold often works when you compare against a longer window, for example "error rate above 5% for 10 minutes" instead of "above 1% right now". See [Building Metric, Log & Trace Alerts](/mindops-docs/alerts/metric-log-trace-alerts/).
 
 ## Exceptions alerts
 
-An exceptions alert watches the exceptions your instrumentation captures - the exception type, message, and stack trace recorded alongside traces.
+An exceptions alert counts the exceptions that your instrumentation records with traces (exception type, message and stack trace), and fires when the count crosses a threshold.
 
-### New exception
+**Before you start:** your applications send traces with exceptions recorded on the spans. Check that they appear under **Exceptions** in MindOps. See [Exception Monitoring](/mindops-docs/exceptions/overview/).
 
-Fire the moment an exception type appears that has not been observed in a chosen lookback window. This surfaces fresh regressions right after a deploy, before users start complaining.
+### How it is built
 
-### Frequent exception
+When you choose **Exceptions** as the alert type, MindOps opens the alert with a **ClickHouse query** already filled in. It counts exceptions per service in each minute:
 
-Fire when a known exception crosses a rate you define, for example more than 50 occurrences in 5 minutes. This separates a rare, tolerable glitch from a runaway failure.
-
-```text
-Exceptions rule: new exception
-  scope: service = payments
-  lookback: 24h
-  severity: error
-
-Exceptions rule: frequent exception
-  scope: service = payments
-  condition: count is above 50 in 5 minutes
-  severity: critical
+```sql
+SELECT
+  count() as value,
+  toStartOfInterval(timestamp, toIntervalMinute(1)) AS interval,
+  serviceName
+FROM signoz_traces.distributed_signoz_error_index_v2
+WHERE exceptionType !='OSError'
+AND timestamp BETWEEN {{.start_datetime}} AND {{.end_datetime}}
+GROUP BY serviceName, interval;
 ```
 
-### When to use exceptions alerts
+| Part | Meaning |
+|---|---|
+| `value` | The number the threshold is compared with; the alias is required |
+| `interval` | The time bucket; the alias is required |
+| `serviceName` | Each service gets its own alert series |
+| `{{.start_datetime}}`, `{{.end_datetime}}` | Filled in by MindOps with the evaluation window |
+| `exceptionType !='OSError'` | An example filter; change or remove it |
 
-- You are deploying often and want early warning on brand-new crashes.
-- A specific known error is acceptable in small doses but dangerous in volume.
-- You want to alert on stack-trace-level failures without writing a log query.
+Then set the condition (for example **above 50**), the evaluation window, the severity and the notification channel, as for any other alert.
 
-## Choosing between them
+### Examples
 
-Use an **anomaly** alert when the question is "is this number behaving unusually?" Use an **exceptions** alert when the question is "is the application throwing something new or throwing too much?" They complement each other well: anomaly for trends, exceptions for failures. For static limits, return to [metric, log & trace alerts](/mindops-docs/alerts/metric-log-trace-alerts/).
+Change the `WHERE` part of the query:
+
+| Goal | `WHERE` part |
+|---|---|
+| Only one service | `WHERE serviceName = 'payments' AND timestamp BETWEEN {{.start_datetime}} AND {{.end_datetime}}` |
+| Only one exception type | `WHERE exceptionType = 'TimeoutError' AND timestamp BETWEEN {{.start_datetime}} AND {{.end_datetime}}` |
+| All exceptions | `WHERE timestamp BETWEEN {{.start_datetime}} AND {{.end_datetime}}` |
+
+There is no built-in "new exception type" mode: an exceptions alert fires on a count. To be told about exception types you have not seen before, alert on a low count (above 0) for a narrow filter, or review the **Exceptions** list after each release.
+
+For other thresholds, return to [metric, log & trace alerts](/mindops-docs/alerts/metric-log-trace-alerts/).

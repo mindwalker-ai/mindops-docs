@@ -52,13 +52,13 @@ From the members screen an Admin can:
 
 ## If you cannot use email
 
-When SMTP is not available, or you are bootstrapping the very first account, you have two alternatives:
+When e-mail is not set up, the invitation is still created, but nothing is sent. Hand the link over yourself:
 
-- Configure [SAML](/mindops-docs/identity-access/sso-saml/) or [OIDC](/mindops-docs/identity-access/sso-oidc/) SSO so users sign in through your identity provider and are provisioned on first login.
+- In **Settings → Members**, open the invited member and use **Copy Invite Link** (it reads **Regenerate Invite Link** once the invitation has expired). Send the link to the person through a channel you trust.
 - For automation rather than people, create a [service account](/mindops-docs/identity-access/service-accounts/) with an API key.
 
 ## Troubleshooting
 
-- **Invite never arrives:** check spam, then verify SMTP credentials and the `MINDOPS_SMTP_*` settings.
+- **Invite never arrives:** check spam, then verify the `SIGNOZ_EMAILING_*` settings ([E-mail for invitations](/mindops-docs/manage/configuration/#e-mail-for-invitations-and-password-resets)) and search the server log for `failed to send invite email`.
 - **Accept link is broken:** confirm the external base URL is set correctly so links point at the real host. See [Server configuration](/mindops-docs/manage/configuration/).
 - **User cannot do something:** check their role against the [permission matrix](/mindops-docs/identity-access/roles-and-permissions/).

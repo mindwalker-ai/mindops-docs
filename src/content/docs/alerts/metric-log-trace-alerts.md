@@ -69,4 +69,4 @@ When the formula stays above 5 for the full window, MindOps fires one alert per 
 - Use `group by` sparingly on high-cardinality labels to avoid alert storms.
 - Test the underlying query in a dashboard first so you know it returns data.
 
-For seasonal signals that defeat fixed thresholds, switch to an [anomaly alert](/mindops-docs/alerts/anomaly-and-exceptions-alerts/).
+For seasonal signals that defeat fixed thresholds, use a longer evaluation window or a `for` duration; MindOps has [no anomaly alert type](/mindops-docs/alerts/anomaly-and-exceptions-alerts/#anomaly-alerts-not-available).

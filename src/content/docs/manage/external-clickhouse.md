@@ -18,13 +18,20 @@ Externalizing ClickHouse changes nothing about how you ingest telemetry. The col
 
 ## Configuration
 
-MindOps reads its telemetry store connection from a DSN supplied through configuration or environment variables. Point it at your external host:
+Three components connect to ClickHouse, and each has its own connection string (DSN). Point all three at the external host:
+
+| Component | Variable | Used for |
+|---|---|---|
+| MindOps server | `SIGNOZ_TELEMETRYSTORE_CLICKHOUSE_DSN` | reading telemetry for the UI, queries and alerts |
+| Ingester (the collector that writes telemetry) | `SIGNOZ_OTEL_COLLECTOR_CLICKHOUSE_DSN` | writing traces, logs and metrics |
+| Schema migrator | `SIGNOZ_OTEL_COLLECTOR_CLICKHOUSE_DSN` | creating and upgrading the tables |
 
 ```bash
-# Telemetry datastore (ClickHouse) connection
-MINDOPS_TELEMETRYSTORE_PROVIDER=clickhouse
-MINDOPS_TELEMETRYSTORE_CLICKHOUSE_DSN=tcp://clickhouse.internal:9000?username=mindops&password=REDACTED
+SIGNOZ_TELEMETRYSTORE_CLICKHOUSE_DSN=tcp://<user>:<password>@clickhouse.internal:9000
+SIGNOZ_OTEL_COLLECTOR_CLICKHOUSE_DSN=tcp://<user>:<password>@clickhouse.internal:9000
 ```
+
+See [Server Configuration](/mindops-docs/manage/configuration/) for how the server reads variables. Variable names that do not start with `SIGNOZ_` are ignored.
 
 Then disable the bundled ClickHouse service in your Compose file so two databases do not compete for the same role.
 
@@ -37,7 +44,8 @@ The external ClickHouse must be reachable from both the MindOps server and the O
 For any connection that leaves a trusted network, use a TLS-enabled secure port (commonly `9440`):
 
 ```bash
-MINDOPS_TELEMETRYSTORE_CLICKHOUSE_DSN=tcp://clickhouse.internal:9440?username=mindops&password=REDACTED&secure=true
+SIGNOZ_TELEMETRYSTORE_CLICKHOUSE_DSN=tcp://<user>:<password>@clickhouse.internal:9440?secure=true
+SIGNOZ_OTEL_COLLECTOR_CLICKHOUSE_DSN=tcp://<user>:<password>@clickhouse.internal:9440?secure=true
 ```
 
 If your cluster uses a private certificate authority, make sure the CA bundle is trusted by the containers, or supply the appropriate `skip_verify`/CA parameters your driver accepts. Avoid disabling verification in production.
@@ -46,9 +54,9 @@ If your cluster uses a private certificate authority, make sure the CA bundle is
 
 When moving from the bundled database to an external one:
 
-1. **Create the schema.** Let MindOps start against the empty external instance so it can run its migrations and create the `signoz_traces`, `signoz_logs`, and `signoz_metrics` databases.
+1. **Create the schema.** Run the schema migrator against the empty external instance. It creates the `signoz_traces`, `signoz_logs`, `signoz_metrics` and related databases. The MindOps server does not create them itself; the tables are created on a ClickHouse cluster named `cluster` by default (server setting `SIGNOZ_TELEMETRYSTORE_CLICKHOUSE_CLUSTER`).
 2. **Backfill if needed.** Historical data does not move automatically. Use ClickHouse-native backup/restore or `remote()`/`INSERT ... SELECT` to copy existing partitions if you must retain history.
-3. **Cut over the collector.** Update the collector's ClickHouse exporter to the same external DSN.
+3. **Cut over the ingester.** Set `SIGNOZ_OTEL_COLLECTOR_CLICKHOUSE_DSN` of the ingester to the same external host.
 4. **Validate.** Send a test trace and confirm it appears in the UI before retiring the old node.
 
 :::tip

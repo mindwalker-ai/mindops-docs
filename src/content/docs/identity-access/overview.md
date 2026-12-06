@@ -37,13 +37,13 @@ The complete capability breakdown lives in [Roles and permissions](/mindops-docs
 There are several ways to provision people, depending on how your organization is set up:
 
 1. **Email invites** — an admin invites a user and assigns a role. Requires SMTP. See [Inviting team members](/mindops-docs/identity-access/invite-team-members/).
-2. **Single sign-on** — users authenticate through your identity provider via [SAML](/mindops-docs/identity-access/sso-saml/) or [OIDC](/mindops-docs/identity-access/sso-oidc/), with roles mapped from IdP attributes.
+2. **Google Workspace sign-in** — members of your Google Workspace domain sign in with their Google account (**Settings → Single Sign-on**, administrators only). SAML and OIDC are [not available](/mindops-docs/identity-access/sso-saml/).
 3. **Service accounts** — non-human identities for automation, authenticated with API keys rather than passwords. See [Service accounts](/mindops-docs/identity-access/service-accounts/).
 
 ## Principle of least privilege
 
 :::tip
-Default new users to **Viewer** and promote only when a concrete need arises. Reserve **Admin** for the small group that actually manages the platform, and prefer SSO group mappings over hand-assigning roles so access stays in sync with your directory.
+Default new users to **Viewer** and promote only when a concrete need arises. Reserve **Admin** for the small group that actually manages the platform.
 :::
 
 ## Where to go next
@@ -51,4 +51,4 @@ Default new users to **Viewer** and promote only when a concrete need arises. Re
 - Understand exactly what each role can do: [Roles and permissions](/mindops-docs/identity-access/roles-and-permissions/)
 - Add your teammates: [Invite team members](/mindops-docs/identity-access/invite-team-members/)
 - Automate access for scripts and pipelines: [Service accounts](/mindops-docs/identity-access/service-accounts/)
-- Centralize authentication: [SAML SSO](/mindops-docs/identity-access/sso-saml/) or [OIDC SSO](/mindops-docs/identity-access/sso-oidc/)
+- Set the password and log-on rules: [Log-on and password policy](/mindops-docs/manage/configuration/#log-on-and-password-policy)
