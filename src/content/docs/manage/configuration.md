@@ -36,7 +36,7 @@ SIGNOZ_ALERTMANAGER_SIGNOZ_EXTERNAL__URL=https://mindops.example.com
 
 The second line sets the address used in links **inside alert notifications**; set it to the same value. If users reach MindOps through a reverse proxy, use the proxy's address.
 
-`SIGNOZ_GLOBAL_INGESTION__URL` sets the address that MindOps shows as the place to send telemetry.
+`SIGNOZ_GLOBAL_INGESTION__URL` sets the address that MindOps shows as the place to send telemetry. See [Where Agents Send Data](/mindops-docs/collection-agents/endpoint-and-access/).
 
 ## JWT secret
 
