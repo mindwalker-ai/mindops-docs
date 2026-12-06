@@ -32,10 +32,10 @@ Mindy answers only from what it reads in MindOps. Each step shows in the convers
 | Dashboards | The panels of a dashboard you mention |
 | Log files | A log file you attach to the conversation |
 
-Mindy only reads. It does not restart, scale or change anything.
+Mindy only reads. It does not restart, scale or change anything. Ask *how do I fix this?* or *should I restart it?* and Mindy answers with the steps for you or your team to take.
 
-:::caution[Do not ask Mindy to restart or fix something]
-In this version, a message that asks for an action (words such as *restart*, *fix*, *perbaiki*, *scale*, *rollback*, *mitigasi*, *remediasi*) does **not** start a real action on your systems. It shows a built-in example instead, about services that are not yours. Ask *why* or *what should I check* instead.
+:::caution[Older Mindy versions]
+Before the fix of December 2026, a message with words such as *restart*, *fix*, *perbaiki*, *scale* or *rollback* showed a built-in example about services that are not yours, with an approval card. If you see that, update the Mindy service; until then, ask *why* or *what should I check* instead.
 :::
 
 ## Good questions
@@ -83,5 +83,5 @@ With a hosted model, the telemetry Mindy reads to answer a question is sent to t
 | No **Mindy** in the menu | `SIGNOZ_GLOBAL_AI__ASSISTANT__URL` not set on the MindOps server, or not a valid URL | Set it and restart the MindOps server |
 | Mindy opens but every request fails | The reverse proxy does not forward `/api/v1/assistant/*` to Mindy, or the Mindy service is down | Check the proxy rule and that Mindy is running |
 | Mindy requests fail with 401 while MindOps works | `MINDOPS_SIGNOZ_API_URL` is wrong or not reachable from Mindy | Set it to the MindOps server address as seen from Mindy |
-| Answers are about services you do not have | No language model configured, or you asked for an action | Configure a [language model](#language-model); ask *why* instead of *fix* |
+| Answers are about services you do not have | No language model configured, or an older Mindy version and a message with *restart* or *fix* | Configure a [language model](#language-model); update Mindy |
 | Answers take long or time out | Slow model | Raise `MINDOPS_LLM_TIMEOUT_SECONDS`, keep `MINDOPS_LLM_THINKING=disabled` |
