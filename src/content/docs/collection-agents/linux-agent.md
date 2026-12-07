@@ -410,6 +410,8 @@ Wait about a minute, then open MindOps and set the time range to **Last 30 minut
 
 Take a screenshot of each if you need evidence for an audit.
 
+This proves the **server**: its host metrics and logs. For the **applications** on it (traces, **Services**, the Service Map), continue with [Send Application Traces Through the Agent](/mindops-docs/collection-agents/modules/application-traces/), which starts with a test span that proves the trace path before you touch any application.
+
 ## 8. Prove that nothing was restarted, and check the load
 
 ```bash

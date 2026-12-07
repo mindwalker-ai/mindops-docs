@@ -22,6 +22,8 @@ error rate, and throughput — no separate APM agent required.
 
 See **[Send Your First Data](/mindops-docs/get-started/send-data/)** for a runnable Node.js example.
 
+On a server that already runs the [MindOps agent](/mindops-docs/collection-agents/linux-agent/), point the application at the agent (`http://127.0.0.1:4318`) instead of at MindOps, and follow **[Send Application Traces Through the Agent](/mindops-docs/collection-agents/modules/application-traces/)**: it proves the path with a test span, removes sensitive data from URLs, and lists what to check in Services.
+
 ## COBOL, RPG, and IBM i
 
 OpenTelemetry has no COBOL or RPG SDK, and IBM i cannot run the OpenTelemetry Collector. MindOps covers both. Start with the **[COBOL & IBM i Overview](/mindops-docs/instrumentation/cobol-and-ibm-i/)**, which helps you choose one of three cases:

@@ -31,7 +31,7 @@ The first command lists known services that are running, the second lists every 
 | An application that writes log files | Step 9 of [Install the Agent](/mindops-docs/collection-agents/linux-agent/#9-add-more-log-files-optional) | Its log lines, with the file name as a label |
 | A PHP application you cannot instrument with the extension (older PHP, no Composer) | [PHP tracing without an extension](/mindops-docs/collection-agents/modules/php-tracing/) | The application in Services, one trace per sampled request |
 | Software that cannot send traces (mail server, vendor application, database) | [Synthetic probes](/mindops-docs/collection-agents/modules/synthetic-probe/) | The service in Services and Traces: does it answer, and how fast |
-| An application you wrote (Java, Python, Node.js, Go, ...) | [Instrumentation](/mindops-docs/instrumentation/overview/) | Traces, and from them the Services view |
+| An application you wrote (Java, Python, Node.js, Go, ...) | [Send Application Traces Through the Agent](/mindops-docs/collection-agents/modules/application-traces/), then the page of its language under [Instrumentation](/mindops-docs/instrumentation/overview/) | Traces, and from them the Services view |
 
 Add the modules one at a time, and check each one in MindOps before the next. A server with a web server **and** a database gets two modules.
 
