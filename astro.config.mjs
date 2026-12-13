@@ -34,8 +34,8 @@ export default defineConfig({
 				{
 					label: 'Collection Agents',
 					items: [
-						'collection-agents/overview', 'collection-agents/linux-agent',
-						'collection-agents/endpoint-and-access', 'collection-agents/agent-troubleshooting',
+						'collection-agents/overview', 'collection-agents/plan-a-server', 'collection-agents/linux-agent',
+						'collection-agents/nodes', 'collection-agents/endpoint-and-access', 'collection-agents/agent-troubleshooting',
 						{ label: 'Server Modules', items: [{ autogenerate: { directory: 'collection-agents/modules' } }] },
 						'collection-agents/collector-configuration', 'collection-agents/vm',
 						'collection-agents/docker', 'collection-agents/kubernetes', 'collection-agents/why-use-collector',

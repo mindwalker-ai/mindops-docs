@@ -28,7 +28,7 @@ The first command lists known services that are running, the second lists every 
 | `/opt/zimbra` (a Zimbra proxy or MTA server) | [Zimbra module](/mindops-docs/collection-agents/modules/zimbra/) | Port checks, proxy access log, antivirus update log, masked mail logs |
 | Any server with web or application services | [Service Status module](/mindops-docs/collection-agents/modules/service-status/) (systemd 245 or newer) | `active` or `failed` for each service you list |
 | A web application served from this server | [Local Web Check module](/mindops-docs/collection-agents/modules/local-web-check/) | Whether the site answers from inside the server, and how fast |
-| An application that writes log files | Step 9 of [Install the Agent](/mindops-docs/collection-agents/linux-agent/#9-add-more-log-files-optional) | Its log lines, with the file name as a label |
+| An application that writes log files | Step 10 of [Install the Agent](/mindops-docs/collection-agents/linux-agent/#10-add-more-log-files-optional) | Its log lines, with the file name as a label |
 | A PHP application you cannot instrument with the extension (older PHP, no Composer) | [PHP tracing without an extension](/mindops-docs/collection-agents/modules/php-tracing/) | The application in Services, one trace per sampled request |
 | Software that cannot send traces (mail server, vendor application, database) | [Synthetic probes](/mindops-docs/collection-agents/modules/synthetic-probe/) | The service in Services and Traces: does it answer, and how fast |
 | An application you wrote (Java, Python, Node.js, Go, ...) | [Send Application Traces Through the Agent](/mindops-docs/collection-agents/modules/application-traces/), then the page of its language under [Instrumentation](/mindops-docs/instrumentation/overview/) | Traces, and from them the Services view |
@@ -36,7 +36,11 @@ The first command lists known services that are running, the second lists every 
 Add the modules one at a time, and check each one in MindOps before the next. A server with a web server **and** a database gets two modules.
 
 :::note[Not covered yet]
-Docker containers and Zimbra mailbox and LDAP servers have no module page yet. Until they do, install the base agent and use step 9 to collect their log files.
+Docker containers and Zimbra mailbox and LDAP servers have no module page yet. Until they do, install the base agent and use step 10 to collect their log files.
+:::
+
+:::caution[The privacy module comes first]
+Every module in this section that sends logs or traces lists the processor `transform/masking_pii` in its pipeline. Register the [privacy module](/mindops-docs/collection-agents/linux-agent/#9-protect-personal-data) before any of them; otherwise `validate` fails with an error about an undefined processor, and the agent keeps its old configuration.
 :::
 
 ## How a module works
@@ -46,7 +50,7 @@ A module is one file, `/etc/otelcol-contrib/<name>.yaml`, plus one `--config=` e
 - It adds the module to `/etc/otelcol-contrib/mindops.env` only if it is not there yet.
 - It runs `validate` first. If the configuration is wrong, the agent is **not** restarted and keeps running with the old one.
 
-**Order matters only for cleanup modules.** A cleanup module (for example one that removes query strings from web logs) replaces the processor list of the pipeline of the module before it, so register it **after** that module.
+**Order matters when two files set the processors of the same pipeline:** the file registered later replaces the list of the earlier one. That is how a cleanup module (for example one that removes query strings from web logs) works, so register it **after** the module it cleans. It is also why the privacy module, which sets the base `logs` and `traces` pipelines, must not be followed by another file that sets those two. After every module, run [the coverage check](/mindops-docs/collection-agents/linux-agent/#check-that-every-pipeline-is-covered).
 
 ## Check the agent before adding anything
 

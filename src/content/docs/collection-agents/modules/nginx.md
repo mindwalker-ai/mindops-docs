@@ -11,7 +11,7 @@ This module adds **metrics** (connections, requests) from NGINX's `stub_status` 
 One new NGINX file that opens `127.0.0.1:8081` (localhost only) and a `reload`. A reload does not interrupt connections. Everything else is added to the agent.
 :::
 
-**Before you start:** the [base agent](/mindops-docs/collection-agents/linux-agent/) is installed and healthy.
+**Before you start:** the [base agent](/mindops-docs/collection-agents/linux-agent/) is installed and healthy, and the **privacy module** ([step 9 of the agent install](/mindops-docs/collection-agents/linux-agent/#9-protect-personal-data)) is registered. Access logs contain visitors' URLs, which can hold personal data, so the pipeline below uses its processor `transform/masking_pii`; without the privacy module, `validate` fails.
 
 ## 1. Check NGINX
 
@@ -157,7 +157,7 @@ service:
       exporters: [otlp_http/mindops]
     logs/nginx:
       receivers: [file_log/nginx_access, file_log/nginx_error]
-      processors: [memory_limiter, resource_detection, batch]
+      processors: [memory_limiter, transform/masking_pii, resource_detection, batch]
       exporters: [otlp_http/mindops]
 EOF
 sed -i "s#__TZ__#${TZNAME}#" /etc/otelcol-contrib/modul-nginx.yaml
@@ -205,7 +205,7 @@ processors:
 service:
   pipelines:
     logs/nginx:
-      processors: [memory_limiter, resource_detection, transform/bersihkan_log_nginx, batch]
+      processors: [memory_limiter, transform/bersihkan_log_nginx, transform/masking_pii, resource_detection, batch]
 EOF
 chown root:otelcol-contrib /etc/otelcol-contrib/modul-nginx-clean.yaml && chmod 640 /etc/otelcol-contrib/modul-nginx-clean.yaml
 ```

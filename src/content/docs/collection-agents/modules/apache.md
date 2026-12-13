@@ -11,7 +11,7 @@ This module adds **metrics** from Apache's `mod_status` (requests, workers, traf
 One new Apache file that opens `127.0.0.1:8082` (localhost only) and a `reload`, which does not interrupt connections.
 :::
 
-**Before you start:** the [base agent](/mindops-docs/collection-agents/linux-agent/) is installed and healthy.
+**Before you start:** the [base agent](/mindops-docs/collection-agents/linux-agent/) is installed and healthy, and the **privacy module** ([step 9 of the agent install](/mindops-docs/collection-agents/linux-agent/#9-protect-personal-data)) is registered. Access logs contain visitors' URLs, which can hold personal data, so the pipeline below uses its processor `transform/masking_pii`; without the privacy module, `validate` fails.
 
 ## 1. Check Apache
 
@@ -129,7 +129,7 @@ service:
       exporters: [otlp_http/mindops]
     logs/apache:
       receivers: [file_log/apache_access, file_log/apache_error]
-      processors: [memory_limiter, resource_detection, batch]
+      processors: [memory_limiter, transform/masking_pii, resource_detection, batch]
       exporters: [otlp_http/mindops]
 EOF
 chown root:otelcol-contrib /etc/otelcol-contrib/modul-apache.yaml && chmod 640 /etc/otelcol-contrib/modul-apache.yaml
@@ -173,7 +173,7 @@ processors:
 service:
   pipelines:
     logs/apache:
-      processors: [memory_limiter, resource_detection, transform/bersihkan_log_apache, batch]
+      processors: [memory_limiter, transform/bersihkan_log_apache, transform/masking_pii, resource_detection, batch]
 EOF
 chown root:otelcol-contrib /etc/otelcol-contrib/modul-apache-clean.yaml && chmod 640 /etc/otelcol-contrib/modul-apache-clean.yaml
 ```

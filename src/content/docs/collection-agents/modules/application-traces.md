@@ -53,47 +53,19 @@ Wait about two minutes. In MindOps set the time range to **Last 30 minutes**:
 
 The test service stays in the lists until your data retention removes it. Use it only once per server.
 
-## 2. Strip sensitive data from URLs
+## 2. Check that URLs are cleaned
 
-Web applications often put personal data in URLs, for example `/orders?id_number=...&token=...`. Traces record the URL, so the **agent removes the query string on the server before anything is sent**. Do this before the first application sends traces.
-
-```bash
-cat > /etc/otelcol-contrib/modul-trace-clean.yaml <<'EOF'
-processors:
-  transform/clean_traces:
-    error_mode: ignore
-    trace_statements:
-      # Remove the query string from span names and URL attributes
-      - replace_pattern(span.name, "\\?\\S*", "")
-      - replace_all_patterns(span.attributes, "value", "(/[^\\s?\"]*)\\?[^\\s\"]*", "$$1")
-      - replace_pattern(span.attributes["http.target"], "\\?.*$", "")
-      - replace_pattern(span.attributes["http.url"], "\\?.*$", "")
-      - replace_pattern(span.attributes["url.full"], "\\?.*$", "")
-      - delete_key(span.attributes, "url.query")
-      # Remove SQL parameter values, if the instrumentation records them
-      - delete_key(span.attributes, "db.query.parameter")
-service:
-  pipelines:
-    traces:
-      processors: [memory_limiter, resource_detection, transform/clean_traces, batch]
-EOF
-chown root:otelcol-contrib /etc/otelcol-contrib/modul-trace-clean.yaml && chmod 640 /etc/otelcol-contrib/modul-trace-clean.yaml
-```
-
-Register it, validate, and restart:
+Web applications often put personal data in URLs, for example `/orders?id_number=...&token=...`, and traces record the URL. The **privacy module** from [step 9 of the agent install](/mindops-docs/collection-agents/linux-agent/#9-protect-personal-data) removes, on the server and before anything is sent: query strings, SQL parameter values, visitor addresses, and identification numbers, e-mail addresses and tokens in span attributes and exception messages. Check that it is registered before the first application sends traces:
 
 ```bash
-grep -q "^OTELCOL_OPTIONS=.*/modul-trace-clean.yaml" /etc/otelcol-contrib/mindops.env || \
-  sed -i 's#^OTELCOL_OPTIONS="\(.*\)"#OTELCOL_OPTIONS="\1 --config=/etc/otelcol-contrib/modul-trace-clean.yaml"#' /etc/otelcol-contrib/mindops.env
-set -a; . /etc/otelcol-contrib/mindops.env; set +a
-otelcol-contrib validate $OTELCOL_OPTIONS && echo CONFIG_VALID && systemctl restart otelcol-contrib
-sleep 15; systemctl is-active otelcol-contrib
-journalctl -u otelcol-contrib --since "-1 min" --no-pager | grep -E '[[:space:]](error|warn)[[:space:]]' | cut -c1-200 | head -5
+grep -o 'modul-masking-pii.yaml' /etc/otelcol-contrib/mindops.env || echo "NOT REGISTERED"
 ```
 
-**Expected:** `CONFIG_VALID`, `active`, and no error lines. If `validate` fails, the agent is **not** restarted and keeps running with its old configuration.
+**Expected:** `modul-masking-pii.yaml`. If it prints `NOT REGISTERED`, do step 9 of the agent install first.
 
-The module replaces the processor list of the `traces` pipeline. If you add other modules that define traces processors later, register this one **last**. See [What Is on Your Server?](/mindops-docs/collection-agents/modules/overview/#how-a-module-works).
+:::caution[Do not add a second module for the traces pipeline]
+The privacy module sets the processor list of the `traces` pipeline. Another module that sets that list again (an older trace cleanup module, for example) replaces it when it is registered later, and masking stops without any error. Run [the coverage check](/mindops-docs/collection-agents/linux-agent/#check-that-every-pipeline-is-covered) after every change: the `traces` line must start with `protected`.
+:::
 
 **Check it:** send a test span with a fake secret in the URL.
 
@@ -105,10 +77,10 @@ curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST http://127.0.0.1:4318/v1/t
   -d '{"resourceSpans":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"mindops-trace-test"}}]},"scopeSpans":[{"scope":{"name":"manual-test"},"spans":[{"traceId":"'$TID'","spanId":"'$SID'","name":"GET /orders?token=not-a-real-secret","kind":2,"startTimeUnixNano":"'$NOW'","endTimeUnixNano":"'$((NOW+50000000))'","attributes":[{"key":"url.full","value":{"stringValue":"https://app.example.com/orders?token=not-a-real-secret"}}],"status":{}}]}]}]}'
 ```
 
-**Expected:** `HTTP 200`. In **Traces**, the new trace is named `GET /orders` and its `url.full` is `https://app.example.com/orders`, with no `?token=` anywhere. If you can still see the token, the module is not registered: run the registration block again.
+**Expected:** `HTTP 200`. In **Traces**, the new trace is named `GET /orders` and its `url.full` is `https://app.example.com/orders`, with no `?token=` anywhere. If you can still see the token, the privacy module is not active for traces: run the coverage check linked above.
 
 :::caution[What this does not remove]
-Only the query string and SQL parameter values. Exception messages, and attributes that **your own code** adds to spans, can still hold personal data. Read a few traces of each new application before you roll it out widely.
+Masking works on patterns. Names, addresses and other values that **your own code** adds to spans can still hold personal data. Read a few traces of each new application before you roll it out widely.
 :::
 
 ## 3. Point the application at the agent
@@ -215,7 +187,7 @@ Take a screenshot of each if you need evidence for an audit.
 | The test span shows, the application does not | The application is not using the settings | `systemctl show $SVC -p Environment` must list the `OTEL_...` variables; the application must have been **restarted** after the change; the instrumentation must be installed in the application's own environment |
 | Service name is `unknown_service` | `OTEL_SERVICE_NAME` is missing in the application's environment | Check the drop-in file and restart |
 | Services shows the application but no database calls | No instrumentation for the database driver was found | Run `opentelemetry-bootstrap -a install` again, or check the language page for the driver; the database may also be hidden behind an unsupported driver |
-| Query strings still visible | The cleanup module is not registered or the agent was not restarted | Step 2: run the registration block again |
+| Query strings still visible | The privacy module is not registered, or a module registered after it replaced the `traces` processors | Step 2: the coverage check must show `protected` for `traces` |
 | Request counts are lower than the real numbers | Sampling is on | Remove `OTEL_TRACES_SAMPLER` and `OTEL_TRACES_SAMPLER_ARG` from the application's settings |
 | The application got slower | Instrumentation adds some work per request | Measure CPU and memory before and after on one server; consider sampling (below) before rolling out |
 
@@ -239,4 +211,4 @@ systemctl daemon-reload && systemctl restart $SVC
 systemctl is-active $SVC
 ```
 
-If you changed the start command (Python `opentelemetry-instrument`, Java `-javaagent`), put the original line back from the backup file, then restart. The cleanup module can stay installed: it does nothing without traces.
+If you changed the start command (Python `opentelemetry-instrument`, Java `-javaagent`), put the original line back from the backup file, then restart. The privacy module stays installed: it protects the logs too.

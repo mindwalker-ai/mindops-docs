@@ -27,7 +27,7 @@ Nothing in Zimbra. The agent gets **read access to two log files** through ACLs,
 ## Before you start
 
 1. The [base agent](/mindops-docs/collection-agents/linux-agent/) is installed and healthy.
-2. The **privacy module** ([step 10 of the agent install](/mindops-docs/collection-agents/linux-agent/#10-protect-personal-data)) is installed. This is **required**: mail logs and authentication logs contain e-mail addresses and user names, and the log modules below refer to its processor `transform/masking_pii`.
+2. The **privacy module** ([step 9 of the agent install](/mindops-docs/collection-agents/linux-agent/#9-protect-personal-data)) is installed. This is **required**: mail logs and authentication logs contain e-mail addresses and user names, and the log modules below refer to its processor `transform/masking_pii`.
 
 ## 1. Look at the server
 

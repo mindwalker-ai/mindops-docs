@@ -53,4 +53,4 @@ See [Why Use a Collector](/mindops-docs/collection-agents/why-use-collector/) fo
 
 MindOps exposes OTLP over gRPC on `:4317` and HTTP on `:4318`. A self-hosted instance needs **no ingestion key**: there is no auth header. Depending on how MindOps was installed, the Collector sends either straight to those ports or over HTTPS through the MindOps reverse proxy, which accepts data only from allowed networks. See [Where Agents Send Data](/mindops-docs/collection-agents/endpoint-and-access/) to tell which applies to you.
 
-To monitor a Linux server, follow [Install the Agent on a Linux Server](/mindops-docs/collection-agents/linux-agent/).
+To monitor a Linux server, start with [Plan a Server Integration](/mindops-docs/collection-agents/plan-a-server/), then follow [Install the Agent on a Linux Server](/mindops-docs/collection-agents/linux-agent/). Each server becomes one node in MindOps: see [Monitored Nodes](/mindops-docs/collection-agents/nodes/).
