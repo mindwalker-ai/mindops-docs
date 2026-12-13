@@ -26,6 +26,7 @@ The first command lists known services that are running, the second lists every 
 | `mysql` or `mariadb` | [MySQL and MariaDB module](/mindops-docs/collection-agents/modules/mysql/) | Connections, queries, buffer pool, locks, replication |
 | `postgresql` | [PostgreSQL module](/mindops-docs/collection-agents/modules/postgresql/) | Backends, commits, rollbacks, database size |
 | `/opt/zimbra` (a Zimbra proxy or MTA server) | [Zimbra module](/mindops-docs/collection-agents/modules/zimbra/) | Port checks, proxy access log, antivirus update log, masked mail logs |
+| `docker` | [Docker Containers module](/mindops-docs/collection-agents/modules/docker-containers/) | The log of each container with its name; traces from applications in containers |
 | Any server with web or application services | [Service Status module](/mindops-docs/collection-agents/modules/service-status/) (systemd 245 or newer) | `active` or `failed` for each service you list |
 | A web application served from this server | [Local Web Check module](/mindops-docs/collection-agents/modules/local-web-check/) | Whether the site answers from inside the server, and how fast |
 | An application that writes log files | Step 10 of [Install the Agent](/mindops-docs/collection-agents/linux-agent/#10-add-more-log-files-optional) | Its log lines, with the file name as a label |
@@ -36,7 +37,7 @@ The first command lists known services that are running, the second lists every 
 Add the modules one at a time, and check each one in MindOps before the next. A server with a web server **and** a database gets two modules.
 
 :::note[Not covered yet]
-Docker containers and Zimbra mailbox and LDAP servers have no module page yet. Until they do, install the base agent and use step 10 to collect their log files.
+Zimbra mailbox and LDAP servers, and Podman containers, have no module page yet. Until they do, install the base agent and use step 10 to collect their log files.
 :::
 
 :::caution[The privacy module comes first]

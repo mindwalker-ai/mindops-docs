@@ -5,6 +5,10 @@ description: Use an OpenTelemetry Collector with the filelog receiver to collect
 
 Docker writes each container's stdout and stderr to JSON files on the host. An OpenTelemetry Collector running with the `filelog` receiver tails those files, parses the Docker log format, and exports the records to MindOps.
 
+:::tip[Server with the MindOps agent]
+If the server runs the MindOps agent, use the [Docker Containers module](/mindops-docs/collection-agents/modules/docker-containers/) instead: it labels each container by name, masks personal data, and reads only the containers you choose.
+:::
+
 ## Collector configuration
 
 ```yaml
