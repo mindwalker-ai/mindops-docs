@@ -76,7 +76,7 @@ A server that runs containers is still **one node**: install the agent on the se
 - An application in a container that sends traces or logs to the agent keeps its container ID as `host.name`. The agent adds the server's node name to it, so it is counted as this server, not as a node of its own.
 - For Docker, the [Docker Containers module](/mindops-docs/collection-agents/modules/docker-containers/) adds the log of each container with its name, and traces from applications in containers. Agree with the owner which containers may be read: container logs often hold more personal data than system logs.
 - After each deploy that recreates containers, the container log part must be run again: plan that with the application owner.
-- Podman containers have no module page yet. Collect what the server shows (metrics, journal, the web server in front of the containers).
+- For Podman, the base agent already collects the container logs from the journal. The [Podman Containers module](/mindops-docs/collection-agents/modules/podman-containers/) shows how to find them, and how applications in containers send traces: that differs for containers run by `root` and by other users.
 
 ### Quiet servers
 

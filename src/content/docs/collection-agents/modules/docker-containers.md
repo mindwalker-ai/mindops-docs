@@ -292,4 +292,5 @@ ufw status numbered 2>/dev/null | grep 4318      # delete that rule: ufw delete 
 ## Not covered here
 
 - **CPU and memory per container.** The `docker_stats` receiver reads the Docker socket, and access to that socket is equal to `root` on the server. This page does not use it.
-- **Podman, rootless Docker, Docker Swarm and Kubernetes.** Their log files live elsewhere or in another format.
+- **Podman:** see the [Podman Containers module](/mindops-docs/collection-agents/modules/podman-containers/).
+- **Rootless Docker, Docker Swarm and Kubernetes.** Their log files live elsewhere or in another format.

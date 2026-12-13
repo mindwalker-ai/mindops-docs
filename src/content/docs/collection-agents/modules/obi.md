@@ -2,7 +2,7 @@
 title: Trace an Application Without Changing It (OBI)
 description: Use OpenTelemetry eBPF Instrumentation (OBI) to get Services and Traces for an application you cannot change - a compiled Go program, a vendor product - by watching it from the kernel. The application is not changed and not restarted.
 sidebar:
-  order: 13
+  order: 14
 ---
 
 **OBI** (OpenTelemetry eBPF Instrumentation) is a program from the OpenTelemetry project that watches an application's requests **from the Linux kernel**. The application gets no library, no setting and no restart. OBI sends one trace per request to the MindOps agent on the same server, and the application appears in **Services** and **Traces**.
