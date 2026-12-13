@@ -469,10 +469,13 @@ processors:
       - replace_pattern(log.body, "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", "[EMAIL]")
       - replace_pattern(log.body, "(?i)(bearer\\s+)[A-Za-z0-9._~+/=-]+", "$$1[TOKEN]")
       - replace_pattern(log.body, "(?i)((token|password|passwd|secret|api[_-]?key)=)[^&\\s\"]+", "$$1[SECRET]")
+      # systemd unit names such as postgresql@14-main.service are not e-mail addresses: keep them.
+      - set(log.cache["unit"], log.attributes["systemd.unit"])
       - replace_all_patterns(log.attributes, "value", "\\b\\d{16}\\b", "[ID16]")
       - replace_all_patterns(log.attributes, "value", "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", "[EMAIL]")
       - replace_all_patterns(log.attributes, "value", "(?i)(bearer\\s+)[A-Za-z0-9._~+/=-]+", "$$1[TOKEN]")
       - replace_all_patterns(log.attributes, "value", "(?i)((token|password|passwd|secret|api[_-]?key)=)[^&\\s\"]+", "$$1[SECRET]")
+      - set(log.attributes["systemd.unit"], log.cache["unit"]) where log.cache["unit"] != nil
     trace_statements:
       # Query strings: from span names and from every URL attribute.
       - replace_pattern(span.name, "\\?\\S*", "")
