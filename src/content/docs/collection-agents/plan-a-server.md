@@ -82,7 +82,7 @@ A server that runs containers is still **one node**: install the agent on the se
 
 A database, a standby or a mail relay can write only a few log lines an hour. On **Settings → Nodes** it then shows **Silent** between them, although its metrics arrive every minute. That is expected: the node status reads logs only. Write it in your handover notes, so nobody treats it as an outage.
 
-For an alert that must tell whether such a server is up, use a **metric** (for example `system.cpu.utilization` filtered by `host.name`), and give the evaluation window some margin for the clock difference you measured: 15 minutes rather than 5.
+For an alert that must tell whether such a server is up, use a **metric** (for example `system.cpu.utilization` filtered by `host.name`), and give the evaluation window some margin for the clock difference you measured: 15 minutes rather than 5. More in [Alert Pitfalls](/mindops-docs/alerts/alert-pitfalls/).
 
 ## 5. Install, then check
 

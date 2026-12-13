@@ -39,3 +39,4 @@ alerts during planned work.
 - Alert on **symptoms** users feel (latency, error rate) before causes (CPU).
 - Add a `for` duration so a brief spike does not page anyone.
 - Keep a runbook link in the alert description.
+- Before you build the alerts for new servers, read [Alert Pitfalls](/mindops-docs/alerts/alert-pitfalls/): why an alert can stay quiet when a server is down, or show No Data while it is fine.
