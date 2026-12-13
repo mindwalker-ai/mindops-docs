@@ -62,7 +62,7 @@ for p in 80 443 110 143 993 995 11211 25 465 587 10024 10025 3310 8465; do
 done
 echo "checking:$TARGETS"
 { echo "receivers:"; echo "  tcp_check/zimbra:"; echo "    collection_interval: 60s"; echo "    targets:"
-  for t in $TARGETS; do echo "      - endpoint: $t"; done
+  for t in $TARGETS; do echo "      - endpoint: $t"; echo "        dialer:"; echo "          timeout: 5s"; done
   cat <<'EOF'
 service:
   pipelines:
