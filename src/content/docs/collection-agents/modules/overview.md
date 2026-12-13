@@ -31,6 +31,7 @@ The first command lists known services that are running, the second lists every 
 | A web application served from this server | [Local Web Check module](/mindops-docs/collection-agents/modules/local-web-check/) | Whether the site answers from inside the server, and how fast |
 | An application that writes log files | Step 10 of [Install the Agent](/mindops-docs/collection-agents/linux-agent/#10-add-more-log-files-optional) | Its log lines, with the file name as a label |
 | A PHP application you cannot instrument with the extension (older PHP, no Composer) | [PHP tracing without an extension](/mindops-docs/collection-agents/modules/php-tracing/) | The application in Services, one trace per sampled request |
+| An application you cannot change: a compiled program (Go, Rust, C++), a vendor product (kernel 5.8 or newer, or RHEL 8) | [OBI](/mindops-docs/collection-agents/modules/obi/) | The application in Services, one trace per request, without changing or restarting it |
 | Software that cannot send traces (mail server, vendor application, database) | [Synthetic probes](/mindops-docs/collection-agents/modules/synthetic-probe/) | The service in Services and Traces: does it answer, and how fast |
 | An application you wrote (Java, Python, Node.js, Go, ...) | [Send Application Traces Through the Agent](/mindops-docs/collection-agents/modules/application-traces/), then the page of its language under [Instrumentation](/mindops-docs/instrumentation/overview/) | Traces, and from them the Services view |
 

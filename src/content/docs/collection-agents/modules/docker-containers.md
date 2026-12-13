@@ -164,6 +164,8 @@ If it prints any line that should be collected, run step A1 and step A2 again. A
 
 The agent listens on `127.0.0.1`, which a container cannot reach. It gets a second listener on the address of the **Docker network's gateway**: the host's own address on that network, reachable from containers on that network and from the host, not from other servers.
 
+If the application in the container cannot be changed, [OBI](/mindops-docs/collection-agents/modules/obi/) traces it from the host instead, and needs none of the steps below.
+
 ### B1. Find the network
 
 ```bash
