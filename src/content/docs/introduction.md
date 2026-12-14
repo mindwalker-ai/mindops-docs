@@ -23,10 +23,13 @@ never locked into a proprietary agent or format.
   fast filtering, aggregations, and pipelines for parsing and enrichment.
 - **Metrics & dashboards** — Store time-series metrics from your applications and
   infrastructure, and compose custom dashboards with multiple visualization types.
-- **Alerts** — Define threshold and anomaly-based alerts across every signal and route
-  them to Slack, PagerDuty, email, or a webhook.
+- **Alerts** — Define threshold alerts on metrics, logs, traces and exceptions, and route
+  them to Slack, PagerDuty, Opsgenie, Microsoft Teams, email, or a webhook.
 - **Exception monitoring** — Automatically capture and group application exceptions, tied
   back to the trace that produced them.
+- **Mindy & AIOps** — An assistant that answers questions from your telemetry, an incident
+  queue, a service map, and anomaly detection against the usual time-of-day pattern. See
+  [Mindy & AIOps](/mindops-docs/aiops/overview/).
 
 ## How MindOps is built
 

@@ -62,7 +62,7 @@ Native installs keep their configuration under `/etc/mindops/`:
 | Path | Contents |
 | --- | --- |
 | `/etc/mindops/casting.yaml` | The installation manifest. |
-| `/etc/mindops/collector.yaml` | OpenTelemetry Collector pipeline config. |
+| `/etc/mindops/collector.yaml` | Pipeline config of the collector that runs **on the MindOps host and receives data**. The agent you install on the servers you monitor is separate: see [Install the Agent on a Linux Server](/mindops-docs/collection-agents/linux-agent/). |
 | `/var/lib/mindops/` | Working data and local state. |
 
 ## 4. Manage the systemd service

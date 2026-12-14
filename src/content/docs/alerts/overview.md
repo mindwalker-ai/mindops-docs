@@ -1,6 +1,6 @@
 ---
 title: Alerts Overview
-description: Define threshold and anomaly alerts across every signal in MindOps.
+description: Define threshold alerts across metrics, logs, traces and exceptions in MindOps.
 ---
 
 Alerts watch your telemetry and notify you when something crosses a line you care about.
@@ -11,8 +11,9 @@ MindOps can alert on any signal — metrics, logs, traces, and exceptions.
 - **Metric-based** — threshold on any metric (e.g. p99 latency > 800 ms).
 - **Log-based** — counts or patterns in logs (e.g. > 50 `ERROR` logs in 5 min).
 - **Trace-based** — latency or error-rate thresholds derived from traces.
-- **Exceptions-based** — fire when a new or frequent exception appears.
-- **Anomaly-based** — learn normal behavior and alert on deviations automatically.
+- **Exceptions-based** — fire when the number of exceptions crosses a threshold.
+
+Anomaly alerts (against what is normal for this time of day) are metric alerts on the score of the [Anomaly Engine](/mindops-docs/aiops/anomaly-engine/); see [Alert Types](/mindops-docs/alerts/alert-types/#not-in-the-list-of-types).
 
 ## Anatomy of an alert
 
@@ -38,3 +39,4 @@ alerts during planned work.
 - Alert on **symptoms** users feel (latency, error rate) before causes (CPU).
 - Add a `for` duration so a brief spike does not page anyone.
 - Keep a runbook link in the alert description.
+- Before you build the alerts for new servers, read [Alert Pitfalls](/mindops-docs/alerts/alert-pitfalls/): why an alert can stay quiet when a server is down, or show No Data while it is fine.

@@ -32,7 +32,7 @@ Viewers have read-only access. They can explore traces, logs, and metrics, open 
 | Manage saved views | No | Yes | Yes |
 | Invite or remove users | No | No | Yes |
 | Assign or change roles | No | No | Yes |
-| Configure SSO / SAML / OIDC | No | No | Yes |
+| Configure single sign-on (Google Workspace) | No | No | Yes |
 | Change retention settings | No | No | Yes |
 | Manage service accounts / API keys | No | No | Yes |
 | Edit organization settings | No | No | Yes |
@@ -46,10 +46,6 @@ Permissions are additive up the chain: an Editor can do everything a Viewer can,
 - **Give Viewer** to anyone who needs to read data: developers checking on a service, managers watching dashboards, on-call responders who only investigate.
 - **Give Editor** to people who own dashboards, alerts, or the ingest configuration for their team.
 - **Give Admin** only to the platform owners who manage users, settings, and access.
-
-:::tip
-When using [SAML](/mindops-docs/identity-access/sso-saml/) or [OIDC](/mindops-docs/identity-access/sso-oidc/) SSO, map identity-provider groups to these roles so access reflects your directory automatically. A user who leaves a group loses the matching role on their next sign-in.
-:::
 
 ## Changing a user's role
 

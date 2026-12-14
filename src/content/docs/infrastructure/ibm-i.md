@@ -185,7 +185,7 @@ To import the IBM i alert rules (`deploy/mindops/alerts/mindops-ibmi-*.json`), r
 
 The last two rules cover every program instrumented with MINDOTEL, including COBOL programs on Linux and Windows.
 
-The standard [anomaly alerts](/mindops-docs/alerts/anomaly-and-exceptions-alerts/) cover latency degradation of IBM i programs.
+For latency degradation of IBM i programs, add a [trace alert](/mindops-docs/alerts/metric-log-trace-alerts/) on their p95 or p99 duration; MindOps has no anomaly alert type.
 
 ## Troubleshooting
 
