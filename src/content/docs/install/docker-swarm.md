@@ -9,7 +9,7 @@ Docker Swarm gives you simple multi-node orchestration without the complexity of
 
 - A Swarm cluster (`docker swarm init` on the manager, workers joined).
 - Docker Engine 20.10+ on every node.
-- A persistent storage strategy for ClickHouse and Postgres (see below).
+- A persistent storage strategy for ClickHouse and the MindOps server's SQLite file (see below).
 
 ## 1. Create an overlay network
 
@@ -59,7 +59,7 @@ docker service ps mindops_clickhouse
 
 ## Placement and storage
 
-ClickHouse and Postgres are stateful, so pin them to nodes with durable storage.
+ClickHouse and the MindOps server (it keeps the SQLite metadata file) are stateful, so pin them to nodes with durable storage.
 
 ```yaml
 deploy:
@@ -70,7 +70,7 @@ deploy:
 ```
 
 :::caution
-Stateful services like ClickHouse and Postgres should run with **one replica** pinned to a node whose volume persists. Swarm can reschedule a task to another node, and without shared or pinned storage that means data loss. Label your storage nodes and constrain placement accordingly.
+Stateful services like ClickHouse and the MindOps server should run with **one replica** pinned to a node whose volume persists. Swarm can reschedule a task to another node, and without shared or pinned storage that means data loss. Label your storage nodes and constrain placement accordingly.
 :::
 
 ## Scaling caveats
@@ -78,10 +78,9 @@ Stateful services like ClickHouse and Postgres should run with **one replica** p
 | Component | Scalable in Swarm? | Notes |
 | --- | --- | --- |
 | Collector | Yes | Stateless; add replicas behind the ingress to absorb load. |
-| Query service | Yes | Stateless; replicate for read throughput. |
+| Query service | No (single) | Keeps the SQLite metadata file; run one instance with reliable storage and backups. |
 | Web UI | Yes | Stateless. |
 | ClickHouse | Carefully | Single-node by default; clustering is an advanced topic. |
-| Postgres | No (single) | Run one instance with reliable storage and backups. |
 
 ## Accessing the UI
 

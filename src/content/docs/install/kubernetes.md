@@ -3,7 +3,11 @@ title: Kubernetes
 description: Install MindOps on any Kubernetes cluster with Helm, including namespaces, values overrides, and UI access via port-forward or ingress.
 ---
 
-Kubernetes is the recommended target for production MindOps. Helm packages every component, persistent volumes back ClickHouse and Postgres, and the control plane handles rolling updates and self-healing.
+:::caution[Helm chart not released yet]
+A MindOps Helm chart has not been published, so the `helm repo add` and `helm install` commands on this page do not work today. To install MindOps now, use [Docker Standalone](/mindops-docs/install/docker-standalone/) or [Linux (Native)](/mindops-docs/install/linux/). This page describes the planned Kubernetes layout.
+:::
+
+Kubernetes is the planned target for production MindOps. Helm packages every component, persistent volumes back ClickHouse and the MindOps server's SQLite file, and the control plane handles rolling updates and self-healing.
 
 ## Prerequisites
 
@@ -15,6 +19,7 @@ Kubernetes is the recommended target for production MindOps. Helm packages every
 ## 1. Add the Helm repository
 
 ```bash
+# placeholder: this repository does not exist yet
 helm repo add mindops https://charts.mindops.example.com
 helm repo update
 ```
@@ -71,7 +76,7 @@ kubectl get pods -n mindops
 kubectl rollout status deploy/mindops-frontend -n mindops
 ```
 
-Wait for the ClickHouse and Postgres pods to report `Running` and `Ready`.
+Wait for the MindOps and ClickHouse pods to report `Running` and `Ready`.
 
 ## 5. Access the UI
 

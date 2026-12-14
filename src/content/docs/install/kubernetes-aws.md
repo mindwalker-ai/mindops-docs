@@ -3,6 +3,10 @@ title: Kubernetes on AWS (EKS)
 description: EKS-specific guidance for running MindOps, covering gp3 storage classes, LoadBalancer and ingress access, and node sizing.
 ---
 
+:::caution[Helm chart not released yet]
+A MindOps Helm chart has not been published, so the `helm repo add` and `helm install` commands on this page do not work today. To install MindOps now, use [Docker Standalone](/mindops-docs/install/docker-standalone/) or [Linux (Native)](/mindops-docs/install/linux/). This page describes the planned Kubernetes layout.
+:::
+
 This guide covers the AWS-specific pieces of a MindOps install on Amazon EKS. Follow the general [Kubernetes guide](/mindops-docs/install/kubernetes/) for the Helm workflow; the notes below adapt it to EKS.
 
 ## Prerequisites
@@ -14,7 +18,7 @@ This guide covers the AWS-specific pieces of a MindOps install on Amazon EKS. Fo
 
 ## Storage: use gp3
 
-Back ClickHouse and Postgres with gp3 EBS volumes. gp3 decouples IOPS and throughput from capacity, which suits ClickHouse's write-heavy workload. Define a `StorageClass`:
+Back ClickHouse and the MindOps server's SQLite file with gp3 EBS volumes. gp3 decouples IOPS and throughput from capacity, which suits ClickHouse's write-heavy workload. Define a `StorageClass`:
 
 ```yaml
 apiVersion: storage.k8s.io/v1
@@ -49,7 +53,7 @@ ClickHouse is the resource driver. For a moderate production workload:
 
 | Node group | Instance family | Purpose |
 | --- | --- | --- |
-| Storage tier | `m6i.xlarge` or larger | ClickHouse and Postgres pods. |
+| Storage tier | `m6i.xlarge` or larger | ClickHouse and MindOps server pods. |
 | General tier | `m6i.large` | Collector, query service, UI. |
 
 Use a dedicated node group with a taint for stateful pods so noisy neighbors do not contend with ClickHouse:

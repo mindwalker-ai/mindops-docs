@@ -3,6 +3,10 @@ title: Kubernetes on GCP (GKE)
 description: GKE-specific guidance for running MindOps, covering balanced persistent-disk storage classes, regional clusters, and ingress.
 ---
 
+:::caution[Helm chart not released yet]
+A MindOps Helm chart has not been published, so the `helm repo add` and `helm install` commands on this page do not work today. To install MindOps now, use [Docker Standalone](/mindops-docs/install/docker-standalone/) or [Linux (Native)](/mindops-docs/install/linux/). This page describes the planned Kubernetes layout.
+:::
+
 This guide covers the Google Cloud specifics for installing MindOps on GKE. Use the general [Kubernetes guide](/mindops-docs/install/kubernetes/) for the Helm workflow; the notes here adapt it to GKE.
 
 ## Prerequisites
@@ -13,7 +17,7 @@ This guide covers the Google Cloud specifics for installing MindOps on GKE. Use 
 
 ## Storage: balanced persistent disks
 
-Back ClickHouse and Postgres with SSD-backed balanced persistent disks. Define a `StorageClass`:
+Back ClickHouse and the MindOps server's SQLite file with SSD-backed balanced persistent disks. Define a `StorageClass`:
 
 ```yaml
 apiVersion: storage.k8s.io/v1
@@ -47,7 +51,7 @@ A **regional** GKE cluster spreads nodes across zones for control-plane and node
 | Goal | Approach |
 | --- | --- |
 | Highest availability for stateless tiers | Regional cluster; collector, query service, and UI spread across zones. |
-| Stable storage for ClickHouse/Postgres | Pin stateful pods to one zone, or use a regional persistent disk. |
+| Stable storage for ClickHouse and the SQLite file | Pin stateful pods to one zone, or use a regional persistent disk. |
 
 ```yaml
 clickhouse:

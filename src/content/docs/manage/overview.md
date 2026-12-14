@@ -3,7 +3,7 @@ title: Operating Self-Hosted MindOps
 description: A day-2 operations guide covering upgrades, ClickHouse, retention, configuration, and user management for a self-hosted MindOps deployment.
 ---
 
-Running MindOps yourself means you own the full telemetry pipeline: the collector that ingests OTLP, ClickHouse where traces, metrics, and logs live, Postgres for application metadata, and the MindOps server and UI. This page is the map for keeping that stack healthy after the first successful install.
+Running MindOps yourself means you own the full telemetry pipeline: the collector that ingests OTLP, ClickHouse where traces, metrics, and logs live, SQLite for application metadata, and the MindOps server and UI. This page is the map for keeping that stack healthy after the first successful install.
 
 ## What you are operating
 
@@ -11,8 +11,8 @@ Running MindOps yourself means you own the full telemetry pipeline: the collecto
 |-----------|------|-------|
 | OpenTelemetry Collector | Receives OTLP on gRPC `:4317` and HTTP `:4318` | No ingestion key needed when self-hosted |
 | ClickHouse | Columnar store for traces, logs, metrics | The largest disk consumer |
-| Postgres | Dashboards, alerts, users, saved views | Small but must be backed up |
-| MindOps server + UI | Query API and web app at `http://localhost:8080` | Stateless; safe to recreate |
+| SQLite | Dashboards, alerts, users, saved views | One file (`signoz.db`) in the MindOps server's data volume; small but must be backed up |
+| MindOps server + UI | Query API and web app at `http://localhost:8080` | Keeps the SQLite file in its data volume; safe to recreate the container, never delete the volume |
 
 :::note
 The installer `foundryctl` provisions all of these together with Docker. Treat the Compose/stack definition it generates as the source of truth for your environment.
@@ -24,7 +24,7 @@ Work through these areas regularly rather than only when something breaks.
 
 ### Upgrades
 
-Pull new images and recreate containers on a cadence that matches your risk tolerance. Always snapshot ClickHouse and Postgres first. See [Upgrading MindOps](/mindops-docs/manage/upgrade/) for the full procedure and rollback steps.
+Pull new images and recreate containers on a cadence that matches your risk tolerance. Always snapshot ClickHouse and the SQLite file first. See [Upgrading MindOps](/mindops-docs/manage/upgrade/) for the full procedure and rollback steps.
 
 ### Storage and retention
 
@@ -62,7 +62,7 @@ A single-node Docker deployment comfortably handles small-to-medium workloads. C
 ## Backups in one line
 
 - **ClickHouse**: snapshot the data volume or use native backups before upgrades.
-- **Postgres**: regular `pg_dump` of the metadata database protects dashboards and alerts.
+- **SQLite**: copy `signoz.db` from the MindOps server's data volume (see [Upgrading MindOps](/mindops-docs/manage/upgrade/)); it protects dashboards, alerts, and users.
 - **Config**: keep your `.env` and server config in a private repo.
 
 Treat all three as a set. Restoring ClickHouse without its matching metadata leaves dangling dashboards.

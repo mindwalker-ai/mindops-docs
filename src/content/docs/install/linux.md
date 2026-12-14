@@ -24,7 +24,7 @@ sudo systemctl status clickhouse-server
 Confirm it accepts connections on its native port `9000` before continuing.
 
 :::note
-MindOps also needs a Postgres instance for metadata. You can run a local Postgres or point MindOps at an existing managed database via the config file below.
+MindOps keeps its metadata (users, dashboards, alert rules) in a SQLite file in its data directory, so no separate database is needed. Back that file up together with ClickHouse.
 :::
 
 ## 2. Install MindOps with foundryctl
@@ -43,8 +43,6 @@ spec:
   storage:
     clickhouse:
       dsn: tcp://127.0.0.1:9000
-    postgres:
-      dsn: postgres://mindops@127.0.0.1:5432/mindops
   ports:
     ui: 8080
     otlpGrpc: 4317

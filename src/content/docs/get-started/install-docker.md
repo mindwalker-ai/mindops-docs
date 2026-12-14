@@ -4,7 +4,7 @@ description: Run a full MindOps instance locally with Docker.
 ---
 
 MindOps runs as a small stack of containers: the MindOps app + UI, an OpenTelemetry
-collector for ingestion, ClickHouse for telemetry storage, and Postgres for metadata.
+collector for ingestion, ClickHouse for telemetry storage, and a SQLite file for metadata.
 
 ## Prerequisites
 
@@ -13,30 +13,8 @@ collector for ingestion, ClickHouse for telemetry storage, and Postgres for meta
 
 ## Install
 
-MindOps installs through a single CLI that generates the Compose stack and starts it.
-
-```bash
-# 1. Install the installer
-curl -fsSL https://get.mindops.local/install.sh | bash
-
-# 2. Describe the deployment
-cat > casting.yaml <<'YAML'
-apiVersion: v1alpha1
-kind: Installation
-metadata:
-  name: mindops
-spec:
-  deployment:
-    flavor: compose
-    mode: docker
-YAML
-
-# 3. Deploy
-mindops cast -f casting.yaml
-```
-
-This validates Docker, generates the Compose files, pulls the images, and starts the
-containers.
+Follow [Docker Standalone](/mindops-docs/install/docker-standalone/). It describes the deployment in a
+`casting.yaml` and starts the whole stack with one command. Come back here once the stack is running.
 
 ## Access the UI
 
@@ -72,7 +50,7 @@ docker compose down -v   # stop and delete data volumes
 ```
 
 :::caution
-`-v` deletes the ClickHouse and Postgres volumes — all stored telemetry and settings are
+`-v` deletes the ClickHouse and MindOps data volumes — all stored telemetry and settings are
 removed.
 :::
 
