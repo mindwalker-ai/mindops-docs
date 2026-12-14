@@ -6,7 +6,7 @@ description: Tear down each MindOps deployment type, remove persistent volumes s
 This page covers removing MindOps cleanly across every deployment type. The recurring theme: stopping the stack is reversible, but deleting volumes is permanent.
 
 :::caution
-All telemetry lives in ClickHouse and all platform metadata lives in Postgres. **Deleting their volumes erases your traces, metrics, logs, dashboards, and users with no recovery.** Back up anything you need before removing storage.
+All telemetry lives in ClickHouse and all platform metadata lives in a SQLite file (`signoz.db`) in the MindOps server's data volume. **Deleting their volumes erases your traces, metrics, logs, dashboards, and users with no recovery.** Back up anything you need before removing storage.
 :::
 
 ## Before you uninstall
@@ -49,7 +49,8 @@ docker network rm mindops-net
 Swarm leaves pinned volumes on their storage nodes. Clean them up per node:
 
 ```bash
-docker volume rm mindops_clickhouse mindops_postgres
+docker volume ls
+docker volume rm mindops_clickhouse
 ```
 
 ## Linux (native)
@@ -91,7 +92,7 @@ kubectl delete namespace mindops
 
 ## AWS ECS
 
-1. Delete each ECS service (collector, ClickHouse, Postgres, query service, UI).
+1. Delete each ECS service (collector, ClickHouse, query service, UI).
 2. Deregister the task definitions.
 3. Remove the load balancers and target groups.
 4. Delete the EFS file system **only after** confirming the data is no longer needed.

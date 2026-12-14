@@ -3,7 +3,7 @@ title: Upgrading MindOps
 description: How to safely upgrade a self-hosted MindOps deployment by pulling new images, recreating containers, with backups and rollback.
 ---
 
-Upgrades on a self-hosted MindOps instance follow a pull-and-recreate model: fetch new container images, recreate the services, and let any schema migrations run on startup. Because telemetry data lives in volumes (ClickHouse and Postgres), the containers themselves are disposable.
+Upgrades on a self-hosted MindOps instance follow a pull-and-recreate model: fetch new container images, recreate the services, and let any schema migrations run on startup. Because telemetry data lives in volumes (ClickHouse and the MindOps server's SQLite file), the containers themselves are disposable.
 
 ## Before you start
 
@@ -12,8 +12,12 @@ Always back up **before** upgrading. Migrations can alter schemas, and rolling b
 :::
 
 ```bash
-# Snapshot Postgres metadata (dashboards, alerts, users)
-docker compose exec postgres pg_dump -U mindops mindops > mindops-meta.sql
+# Snapshot the SQLite metadata (dashboards, alerts, users).
+# Stop the MindOps server first so the file is not being written, copy it out, then start it again.
+# signoz-signoz-0 is the MindOps server service in the Compose file; use the name in yours.
+docker compose stop signoz-signoz-0
+docker compose cp signoz-signoz-0:/var/lib/mindops/signoz.db ./signoz.db
+docker compose start signoz-signoz-0
 
 # Snapshot the ClickHouse data volume (stop writes or use native backup)
 docker compose exec clickhouse clickhouse-client \
@@ -82,10 +86,12 @@ If the new version misbehaves:
 3. If a migration ran and the old version cannot read the new schema, **restore from your pre-upgrade backups**:
 
    ```bash
-   docker compose exec -T postgres psql -U mindops mindops < mindops-meta.sql
+   docker compose stop signoz-signoz-0
+   docker compose cp ./signoz.db signoz-signoz-0:/var/lib/mindops/signoz.db
+   docker compose start signoz-signoz-0
    ```
 
-Restore ClickHouse and Postgres together so dashboards and the data they query stay consistent.
+Restore ClickHouse and the SQLite file together so dashboards and the data they query stay consistent. If the server cannot write the file after a restore, check that the file belongs to the user the MindOps container runs as (`1001` in the MindOps image).
 
 ## Recommended cadence
 

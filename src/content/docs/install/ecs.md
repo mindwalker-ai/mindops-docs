@@ -9,7 +9,7 @@ If your organization standardizes on Amazon ECS, you can run MindOps there witho
 
 - An ECS cluster (Fargate or EC2 launch type).
 - A VPC with private subnets for the components.
-- An EFS file system for ClickHouse and Postgres data.
+- An EFS file system for ClickHouse data and the MindOps server's SQLite file.
 - IAM roles for task execution and EFS access.
 
 ## Component-to-service mapping
@@ -20,13 +20,12 @@ Run one ECS service per MindOps component so each scales and restarts independen
 | --- | --- | --- |
 | OpenTelemetry Collector | No | Receives OTLP on `4317`/`4318`; scale horizontally. |
 | ClickHouse | Yes | One task, EFS-backed; the heavy component. |
-| Postgres | Yes | One task, EFS-backed; metadata store. |
-| Query service | No | Stateless; scale for read throughput. |
+| Query service (MindOps server) | Yes | One task, EFS-backed; keeps the SQLite metadata file. |
 | Web UI | No | Stateless; front the service with a load balancer on `8080`. |
 
 ## Persistent storage with EFS
 
-ClickHouse and Postgres need data that survives task restarts. Mount EFS into their task definitions:
+ClickHouse and the MindOps server need data that survives task restarts. Mount EFS into their task definitions:
 
 ```json
 {
@@ -58,7 +57,7 @@ EFS is networked storage. ClickHouse is I/O intensive, so validate throughput un
 
 ## Service discovery
 
-Components address each other by name, so enable ECS Service Connect (or Cloud Map). The collector and query service must resolve the ClickHouse and Postgres endpoints. Reference them by their service discovery DNS names in each task's environment.
+Components address each other by name, so enable ECS Service Connect (or Cloud Map). The collector and query service must resolve the ClickHouse endpoint. Reference them by their service discovery DNS names in each task's environment.
 
 ## Exposing the UI and collector
 

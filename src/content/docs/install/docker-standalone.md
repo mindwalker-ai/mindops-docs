@@ -3,7 +3,7 @@ title: Docker Standalone
 description: Self-host the full MindOps stack on a single host using the foundryctl installer and a casting.yaml manifest.
 ---
 
-This is the fastest way to run MindOps. On a single Docker host you bring up the collector, ClickHouse, Postgres, query service, and UI with one command.
+This is the fastest way to run MindOps. On a single Docker host you bring up the collector, ClickHouse, query service, and UI with one command.
 
 ## Prerequisites
 
@@ -30,8 +30,6 @@ spec:
   storage:
     clickhouse:
       volume: ./data/clickhouse
-    postgres:
-      volume: ./data/postgres
 ```
 
 The `flavor: compose` and `mode: docker` fields tell `foundryctl` to render a Compose project and run it locally.
