@@ -7,7 +7,7 @@ sidebar:
 
 The official [PHP instrumentation](/mindops-docs/instrumentation/php/) needs the `opentelemetry` extension and a recent PHP version. Many production servers run older PHP, or cannot install extensions. For those, this page adds a **tracer: two small PHP files** that send **one span per web request** to the local agent. You get the application in **Services** (request count, errors, latency) and one trace per sampled request in **Traces**.
 
-**Before you start:** the [base agent](/mindops-docs/collection-agents/linux-agent/) is installed and healthy. It listens for traces on `127.0.0.1:4318`, which is where the tracer sends them.
+**Before you start:** the [base agent](/mindops-docs/collection-agents/linux-agent/) is installed and healthy. It listens for traces on `127.0.0.1:4318`, which is where the tracer sends them. For PHP that runs **in a container**, read [PHP in a container](#php-in-a-container) first.
 
 | You get | You do not get |
 |---|---|
@@ -51,7 +51,7 @@ ss -tln | grep ':4318 ' || echo "agent is NOT listening on 4318"
 - `open_basedir` is empty, or includes the folder you will use for `DIR` (step 2). If it is set and does not, add that folder to it first.
 - A line with `127.0.0.1:4318`.
 
-The tracer needs PHP 7.0 or newer (it uses `random_bytes` and `\Throwable`). It was tested on PHP 8.3 with the built-in web server; **PHP 7.4 and real PHP-FPM or `mod_php` setups have not been tried by us**, so keep to test mode until step 4 passes.
+The tracer needs PHP 7.0 or newer (it uses `random_bytes` and `\Throwable`). The same tracer, with other names, runs in production on PHP 7.4 and PHP 8.1 and 8.3 with **PHP-FPM** behind Apache and nginx, and on PHP-FPM **inside a Docker container**. Under **`mod_php`** it has not been tried by us. Whatever your setup, keep to test mode until step 4 passes.
 
 ## 2. Install the tracer files
 
@@ -75,7 +75,7 @@ install -d -m 755 $DIR
 cat > $DIR/prepend.php <<'EOF'
 <?php
 // MindOps: lightweight tracer for PHP 7 (no extension, no Composer). One SERVER span per web request, sent to the local agent
-// (OTLP/HTTP JSON, 127.0.0.1:4318) AFTER the response is done. It must never disturb the application: everything is wrapped in
+// (OTLP/HTTP JSON, 127.0.0.1:4318, or the address in the file "endpoint" next to this one) AFTER the response is done. It must never disturb the application: everything is wrapped in
 // try/catch, it prints nothing and does not touch the error handler.
 // Sent: method, normalized route (numbers and hashes replaced), status, duration, PHP version.
 // NOT sent: query string, IP address, headers, cookies, request body, error messages.
@@ -164,10 +164,19 @@ cat > $DIR/prepend.php <<'EOF'
                 if (function_exists('fastcgi_finish_request')) {
                     @fastcgi_finish_request(); // the client does not wait for the span to be sent
                 }
-                $sock = @stream_socket_client('tcp://127.0.0.1:4318', $en, $es, 0.05);
+                // The local agent; from inside a container, the agent's address on the network gateway, written in the file "endpoint".
+                $ep = '127.0.0.1:4318';
+                $ef = __DIR__ . '/endpoint';
+                if (is_file($ef)) {
+                    $x = trim((string) @file_get_contents($ef, false, null, 0, 40));
+                    if (preg_match('/^\d{1,3}(\.\d{1,3}){3}:\d{2,5}$/', $x)) {
+                        $ep = $x;
+                    }
+                }
+                $sock = @stream_socket_client('tcp://' . $ep, $en, $es, 0.05);
                 if ($sock) {
                     stream_set_timeout($sock, 0, 100000);
-                    @fwrite($sock, "POST /v1/traces HTTP/1.1\r\nHost: 127.0.0.1:4318\r\nContent-Type: application/json\r\nContent-Length: "
+                    @fwrite($sock, "POST /v1/traces HTTP/1.1\r\nHost: " . $ep . "\r\nContent-Type: application/json\r\nContent-Length: "
                         . strlen($body) . "\r\nConnection: close\r\n\r\n" . $body);
                     @fread($sock, 16);
                     @fclose($sock);
@@ -197,7 +206,7 @@ if [[ $SERVICE =~ ^[A-Za-z0-9._-]+$ && $NAMESPACE =~ ^[A-Za-z0-9._-]+$ && $ENVIR
 else
   echo "STOP: use only letters, digits, . _ - in the names, and a number from 0 to 1 for RATE"
 fi
-grep -c '__[A-Z]*__' $DIR/prepend.php
+grep -cE '__(SERVICE|NAMESPACE|ENVIRONMENT|RATE)__' $DIR/prepend.php
 php -l $DIR/prepend.php; php -l $DIR/prepend-gate.php
 ```
 
@@ -210,7 +219,7 @@ The line goes right after the opening `<?php` of the file in `ENTRY` (after a `d
 ```bash
 BKD=/root/mindops-php-backup
 mkdir -p $BKD
-if grep -q '__[A-Z]*__' $DIR/prepend.php; then
+if grep -qE '__(SERVICE|NAMESPACE|ENVIRONMENT|RATE)__' $DIR/prepend.php; then
   echo "STOP: step 2 is not finished (placeholders left in prepend.php)"
 elif [ "$(head -1 "$ENTRY")" != "<?php" ]; then
   echo "STOP: the first line of $ENTRY is not <?php (not changed)"
@@ -245,7 +254,23 @@ Wait about two minutes. In MindOps open **Services**: your `SERVICE` appears. In
 
 ## 5. Trace real requests
 
-When step 4 is clean, switch on sampling for all visitors. Take a baseline first so you can compare:
+When step 4 is clean, switch on sampling for all visitors. Compare **two** things before and after: response time, and the number of server errors (5xx) in the web server's access log.
+
+First, the errors. Set the access log of this site (for nginx often `/var/log/nginx/access.log`, for Apache `/var/log/apache2/access.log` or `/var/log/httpd/access_log`; it must use the usual combined format) and define a small counter:
+
+```bash
+ACCESS_LOG=/var/log/nginx/access.log
+count5xx() { tail -n 5000 "$ACCESS_LOG" | awk '$9 ~ /^5[0-9][0-9]$/ {split($7, p, "?"); print p[1]}' | sort | uniq -c | sort -rn | awk '{t += $1} NR <= 5 {print} END {print "5xx in the last 5000 requests:", t + 0}'; }
+count5xx
+```
+
+**Expected:** the five paths with the most 5xx, and the total. Run it twice, about 5 minutes apart, **before** you switch on: that is how much your site fails on its own. Query strings are cut off, so no tokens appear on screen.
+
+:::caution[Errors that were there before the tracer]
+Public sites get waves of automated scans that ask for paths the application does not have (`/wp-content/...` on a site that is not WordPress, `/.env`, `/vendor/...`), and some of them end in 500. In one real case, a site logged more than 3,500 errors 500 in under three minutes **while the tracer was off**. Read the paths, not only the total: a rise on paths your application really serves is a reason to roll back; a wave of scanner paths is not caused by the tracer.
+:::
+
+Then the response time, and switch on:
 
 ```bash
 for i in $(seq 1 20); do curl -sk -o /dev/null -w '%{time_total}\n' "$URL"; done | awk '{s+=$1; if($1>m)m=$1} END{printf "before: average %.3f s, slowest %.3f s\n", s/NR, m}'
@@ -254,7 +279,9 @@ sleep 300
 for i in $(seq 1 20); do curl -sk -o /dev/null -w '%{time_total}\n' "$URL"; done | awk '{s+=$1; if($1>m)m=$1} END{printf "after: average %.3f s, slowest %.3f s\n", s/NR, m}'
 ```
 
-**Expected:** the two averages are in the same range (compare against how much your own response time normally varies, not a single number). In MindOps, **Traces** now shows traces **without** `mindops.test`, about `RATE` of your requests. Watch your PHP and web server error logs for new lines mentioning `mindops-php` or `prepend`.
+Run `count5xx` again.
+
+**Expected:** the two averages are in the same range (compare against how much your own response time normally varies, not a single number), and no new 5xx on the application's own paths. In MindOps, **Traces** now shows traces **without** `mindops.test`, about `RATE` of your requests. Watch your PHP and web server error logs for new lines mentioning `mindops-php` or `prepend`.
 
 :::tip[Counts from sampled traces]
 With `RATE="0.1"` the request count in **Services** is about 10% of the real number. Use it for trends, latency and error **rate**; use the web server's access log or its [module](/mindops-docs/collection-agents/modules/overview/) for exact counts. A rare error can fall between samples.
@@ -273,10 +300,60 @@ rm -f $DIR/all
 | Back to test mode (only the test header is traced) | `rm -f $DIR/all` |
 | Stop tracing at once (the line stays, harmless) | `rm -f $DIR/prepend.php $DIR/prepend-gate.php` |
 | Remove the line from the application | `cp -a /root/mindops-php-backup/<backup file> "$ENTRY"` (the file name is printed by step 3), or delete the line containing `mindops-trace` |
+| Send to `127.0.0.1:4318` again (container setup) | `rm -f $DIR/endpoint` |
 | Remove everything | `rm -rf $DIR`, after removing the line |
 
 Traces stop within seconds.
 
 ## Several applications on one server
 
-Repeat steps 2 and 3 for each application with its own `SERVICE`, `ENTRY` and `DIR` (for example `/opt/mindops-php-shop` and `/opt/mindops-php-api`). Each folder has its own `all` file, so you switch applications on one at a time.
+Repeat steps 2 and 3 for each application with its own `SERVICE`, `ENTRY` and `DIR` (for example `/opt/mindops-php-shop` and `/opt/mindops-php-api`). Each folder has its own `all` file, so you switch applications on one at a time. Wait at least **15 minutes** between two applications, and repeat the comparison of step 5 for each: if two are switched on together and errors rise, you cannot tell which one caused it.
+
+## PHP in a container
+
+When PHP runs in a Docker or Podman container, `127.0.0.1` inside the container is the container itself, not the server, so the tracer cannot reach the agent there. The tracer then reads the agent's address from a file named `endpoint` in its folder.
+
+**Do this first:** give the agent a listener on the container network's gateway and prove that the container reaches it: [Docker Containers](/mindops-docs/collection-agents/modules/docker-containers/#b-traces-from-containers), steps B1 to B3 (or the same part of [Podman Containers](/mindops-docs/collection-agents/modules/podman-containers/#b-traces-from-containers)). Keep the two values from there:
+
+```bash
+APP=shop-php          # the container that runs PHP (PHP-FPM or the web server with PHP)
+GW=172.19.0.1         # the gateway found in B1
+```
+
+**1. Choose a folder that the container can see.** The tracer files must be inside a folder that is mounted into the container. The simplest is a folder mounted **at the same path** on the server and in the container, so that every path on this page is the same on both sides:
+
+```bash
+docker inspect -f '{{range .Mounts}}{{.Source}} -> {{.Destination}} ({{if .RW}}rw{{else}}ro{{end}}){{println}}{{end}}' $APP
+```
+
+Pick a mount where the source and the destination are equal, and set `DIR` to a new folder inside it, for example `DIR=/var/www/data/mindops-php`. Set `ENTRY` to the server path of the application's entry file. If no mount has equal paths, use the **container** path in the line of step 3 (`@include_once '<container path>/prepend-gate.php';`) and write the files at the matching server path.
+
+**2. Check PHP inside the container** (step 1 of this page, run in the container):
+
+```bash
+docker exec $APP php -v | head -1
+docker exec $APP php -i | grep -E '^(disable_functions|open_basedir) '
+```
+
+The same conditions as in step 1 apply. This shows the command-line settings; a PHP-FPM pool can override them, so also look at the pool files of the image if the container has any.
+
+**3. Install the tracer** with steps 2 and 3 of this page on the server, using the `DIR` and `ENTRY` from above. Where they run `php -l`, run it in the container instead, as the server may not have PHP at all:
+
+```bash
+docker exec $APP php -l $DIR/prepend.php
+docker exec $APP php -l $DIR/prepend-gate.php
+```
+
+**4. Write the address file:**
+
+```bash
+echo "$GW:4318" > $DIR/endpoint
+chmod 644 $DIR/endpoint
+cat $DIR/endpoint
+```
+
+**Expected:** `172.19.0.1:4318` (your gateway). The tracer accepts only an `address:port` in digits; anything else in the file is ignored and it falls back to `127.0.0.1:4318`.
+
+**5. Test** with step 4 and switch on with step 5, as on a server without containers. No container is restarted or recreated: the files are read from the mounted folder at the next request.
+
+In **Traces**, `host.name` is the container's ID, not the server's name; `mindops.node.name` is the server. Remove the listener from the agent (Docker Containers, [Roll back](/mindops-docs/collection-agents/modules/docker-containers/#roll-back), part B) only **after** the tracer is removed or back in test mode.

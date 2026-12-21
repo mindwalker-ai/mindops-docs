@@ -149,7 +149,7 @@ ExecStart=/opt/orders/venv/bin/opentelemetry-instrument /opt/orders/venv/bin/gun
 `opentelemetry-bootstrap` installs instrumentation only for the packages it **finds** (web framework, HTTP client, database driver), so run it in the application's own environment.
 
 :::note[Applications in containers]
-The agent listens on `127.0.0.1` of the server, which a container cannot reach. For containerised applications, see [Docker](/mindops-docs/collection-agents/docker/).
+The agent listens on `127.0.0.1` of the server, which a container cannot reach. Give the agent one more listener on the container network's gateway and point the application there: see [Docker Containers, part B](/mindops-docs/collection-agents/modules/docker-containers/#b-traces-from-containers) or [Podman Containers, part B](/mindops-docs/collection-agents/modules/podman-containers/#b-traces-from-containers). For PHP with the tracer file, see [PHP in a container](/mindops-docs/collection-agents/modules/php-tracing/#php-in-a-container).
 :::
 
 ## 4. Restart the application and generate traffic
