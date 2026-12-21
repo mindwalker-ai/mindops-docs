@@ -22,11 +22,21 @@ For those, upgrade to the [extension-based instrumentation](/mindops-docs/instru
 
 **Not sent:** query string, IP address, headers, cookies, request body, error messages.
 
+A PHP fatal error is recorded as status 500 and as an error, even when PHP shows the error on the page and the visitor receives 200.
+
 ## How it stays safe
 
 - Everything is wrapped in `try/catch`; the tracer prints nothing and does not change PHP's error handling.
 - The application includes the tracer with `@include_once`: if the tracer files are removed, the application keeps running.
-- The span is sent **after** the response is built, with a 50 ms connect and 100 ms write limit on a local connection. On PHP-FPM the visitor does not wait for it at all; on `mod_php` there is no such call, so a few milliseconds are added to traced requests. Measure this on your server (step 5).
+- The span is sent **after** the response is built, with a 50 ms connect and 100 ms write limit. Measure the effect on your server (step 5). In our tests:
+
+  | Agent | `mod_php`, per traced request | PHP-FPM |
+  |---|---|---|
+  | Running | about 2 ms more | the visitor does not wait |
+  | Address not reachable | about 50 ms more | the visitor does not wait |
+  | Accepts the connection but does not answer | about 110 ms more | the visitor does not wait, but the PHP worker stays busy that long, so with few workers other visitors can wait |
+
+  So keep the agent healthy, and on `mod_php` use a low `RATE`. If the agent is stopped on purpose, the connection is refused at once and nothing is added.
 - No web server restart or reload is needed.
 - The tracer starts in **test mode**: only requests that carry the header `X-MindOps-Test` are traced. You switch to real traffic in step 5, and back with one command.
 
@@ -51,7 +61,7 @@ ss -tln | grep ':4318 ' || echo "agent is NOT listening on 4318"
 - `open_basedir` is empty, or includes the folder you will use for `DIR` (step 2). If it is set and does not, add that folder to it first.
 - A line with `127.0.0.1:4318`.
 
-The tracer needs PHP 7.0 or newer (it uses `random_bytes` and `\Throwable`). The same tracer, with other names, runs in production on PHP 7.4 and PHP 8.1 and 8.3 with **PHP-FPM** behind Apache and nginx, and on PHP-FPM **inside a Docker container**. Under **`mod_php`** it has not been tried by us. Whatever your setup, keep to test mode until step 4 passes.
+The tracer needs PHP 7.0 or newer (it uses `random_bytes` and `\Throwable`). The same tracer, with other names, runs in production on PHP 7.4 and PHP 8.1 and 8.3 with **PHP-FPM** behind Apache and nginx, and on PHP-FPM **inside a Docker container**. This page's version was also tested in containers with PHP 8.3 under Apache **`mod_php`** and PHP 7.4 FPM behind nginx; `mod_php` has not run in production yet. Whatever your setup, keep to test mode until step 4 passes.
 
 ## 2. Install the tracer files
 
@@ -319,6 +329,8 @@ When PHP runs in a Docker or Podman container, `127.0.0.1` inside the container 
 APP=shop-php          # the container that runs PHP (PHP-FPM or the web server with PHP)
 GW=172.19.0.1         # the gateway found in B1
 ```
+
+With Podman, write `podman` in place of `docker` in the commands below; the options are the same.
 
 **1. Choose a folder that the container can see.** The tracer files must be inside a folder that is mounted into the container. The simplest is a folder mounted **at the same path** on the server and in the container, so that every path on this page is the same on both sides:
 
