@@ -25,7 +25,7 @@ All signals of the same service become **one problem**:
 | **High** | A latency anomaly, or 5 or more error traces |
 | **Medium** | 1 to 4 error traces |
 
-The list is computed fresh each time. A problem disappears by itself once its signals are gone; there is no acknowledge or resolve step, and the status is always *open*. To track who handles what, use [alerts](/mindops-docs/alerts/overview/) with your ticketing or on-call channel.
+The list is computed fresh each time. A problem disappears by itself once its signals are gone. You can also **resolve** it yourself and leave a note: see [Resolve a problem](#resolve-a-problem). To track who handles what beyond that, use [alerts](/mindops-docs/alerts/overview/) with your ticketing or on-call channel.
 
 :::note[Limits of this version]
 At most 10 error traces are read across **all** services together, so a busy system may show errors from only a few services. Use the **Services** page or an error-rate [alert](/mindops-docs/alerts/overview/) to see every erroring service.
@@ -47,9 +47,24 @@ Click a row to open its details. The service name and the exemplar trace there o
 
 - **Anomalies**: the latency anomalies, with the current value and the baseline in milliseconds.
 - **Error traces**: each trace with its operation and duration; click one to open it.
+- **Resolve**: closes the problem with an optional note (see below).
 - **Analyze with Mindy**: starts a [Mindy](/mindops-docs/aiops/mindy/) conversation that asks for the likely cause and what to do, with the service as context.
 
 If the details say *Could not load this incident*, its signals are gone since the list loaded: the problem has resolved itself.
+
+## Resolve a problem
+
+The queue has two tabs, **Open** and **Resolved**.
+
+1. Open a problem and fill in the **Resolve** form. The note is optional (up to 2000 characters).
+2. The problem moves to **Resolved**. Its details show who resolved it, when, and the note. The **Last resolved** column shows the time.
+3. Each resolution is also written to the audit trail.
+
+**It can reopen.** A resolved problem comes back to **Open**, marked **REOPENED**, when a newer signal arrives: an error trace after the time you resolved it, or a latency anomaly whose whole 30-minute window starts after it. Resolving does not silence a service that keeps failing.
+
+Resolutions are kept in a file on the Mindy service (`MINDOPS_INCIDENT_STATE_PATH`, on the `mindy-data` volume in the Mindy compose file), so a restart or an update does not reopen them. If you run Mindy without that volume, resolutions are lost when the container is re-created.
+
+When the MindOps [subscription](/mindops-docs/manage/subscription/) is read-only, resolving is refused; the queue stays viewable.
 
 ## Tune it
 
@@ -61,4 +76,4 @@ On the Mindy service (re-create the container after changing):
 | Baseline period before it | `MINDOPS_CLICKHOUSE_BASELINE_MINUTES` | `1440` (24 hours) |
 | How many times slower counts as an anomaly | `MINDOPS_CLICKHOUSE_ANOMALY_RATIO` | `2.0` |
 
-A lower ratio finds smaller slowdowns but shows more problems. The recent window also sets the period of the [Topology](/mindops-docs/aiops/topology/) map.
+A lower ratio finds smaller slowdowns but shows more problems.

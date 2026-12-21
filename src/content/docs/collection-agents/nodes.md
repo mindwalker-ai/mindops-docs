@@ -42,7 +42,7 @@ The page lists the servers your administrator registered, and whether each one s
 
 | Box | Meaning |
 |---|---|
-| **Package** | Nodes in your package. Set by the MindOps administrator on the server, not in the UI |
+| **Package** | Nodes in your package. With a [subscription license](/mindops-docs/manage/subscription/) installed, it is the node count of the license. Without one, it is set by the MindOps administrator on the server, not in the UI |
 | **Registered** | Entries in the list. More than the package shows a warning; nothing is blocked and data keeps flowing |
 | **Active**, **Silent**, **No logs yet** | Registered nodes by status (below) |
 | **Not registered** | Servers that sent a log line in the last 15 minutes but are not in the list |
@@ -97,8 +97,11 @@ Two more views come with the MindOps release:
 |---|---|---|
 | **Monitored nodes dashboard** | `deploy/mindops/dashboards/nodes.json`, imported with [Import JSON](/mindops-docs/dashboards/import-and-share/) | Nodes active now; nodes billed (the most active at the same time in the range, per 30 minutes); nodes over time; one row per node with role, status and log count; sources without a node label |
 | **MindOps – node silent** alert | `deploy/mindops/alerts/mindops-node-silent.json`, installed with the built-in alert rules | One alert per node that sent logs in the last 7 days but none in the last 15 minutes: the server is down or its agent stopped |
+| **Management view dashboard** | `deploy/mindops/dashboards/management.json`, imported the same way | Every application on one screen: applications, components not answering now, request error rate and active nodes; one row per application with availability, requests, error % and p95 latency; the components down with the last time they answered; and components down and failed requests per application over time |
 
-Neither can see the registered list, so **No logs yet** appears only on **Settings → Nodes**. While you install agents, watch that page until every registered server is **Active**.
+An **application** is the first part of `service.name` (`simari-apache` and `simari-web` are both SIMARI). A **component** is an availability check (an `httpcheck.status` of class 2xx or a `tcpcheck.status`) that reported in the last hour, so a check you removed does not count as down. Requests are server spans, so an application that sends no traces shows empty request columns.
+
+Neither the node dashboard nor the alert can see the registered list, so **No logs yet** appears only on **Settings → Nodes**. While you install agents, watch that page until every registered server is **Active**.
 
 ## When the page does not show what you expect
 

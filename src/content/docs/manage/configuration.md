@@ -124,6 +124,20 @@ The Alertmanager is **built into** the MindOps server. There is no setting to us
 
 Durations use the form `90m`, `2h`, `168h`. For an administrator who cannot log on, see [Resetting the Admin Password](/mindops-docs/manage/reset-admin-password/).
 
+## Log-on sessions
+
+| Setting | Variable | Default |
+|---|---|---|
+| Idle time before a session ends | `MINDOPS_SESSION_IDLE` | `15m` |
+| Longest a session lasts | `MINDOPS_SESSION_MAX` | `12h` |
+| Log-ons one account can hold at once | `MINDOPS_SESSION_MAX_PER_USER` | `1` |
+
+These go in `compose/.env` of the bundle, not in the server's `SIGNOZ_` environment; restart the stack with `start-server.sh` afterwards.
+
+- **Idle and total time** can be lengthened on a demo or test server. Keep the defaults on a production server if your client's rules ask for them.
+- **One session per account (default).** A new log-on ends the account's previous session. Set `MINDOPS_SESSION_MAX_PER_USER=10` when one account is used from several devices or by a team: the 11th log-on then ends the oldest session. The MA bundle (`compose.ma.yaml`) already allows 10.
+- **Shared accounts.** The security log and audit trail record the account, not the person behind it. Give each person their own account where you must show who did what.
+
 ## Applying and checking
 
 1. Change the variables in the MindOps server's environment.

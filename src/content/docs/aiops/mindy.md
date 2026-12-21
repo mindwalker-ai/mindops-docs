@@ -27,7 +27,7 @@ Mindy answers only from what it reads in MindOps. Each step shows in the convers
 |---|---|
 | Services and traces | Recent traces and error traces, one trace in full, a service's metrics over time, the logs of a span |
 | Problems | The [Incidents](/mindops-docs/aiops/incidents/) list, recent latency anomalies, a seasonal anomaly check of a service |
-| Dependencies | The service [Topology](/mindops-docs/aiops/topology/) and what an issue in one service affects |
+| Dependencies | Which service calls which, and what an issue in one service affects (the same calls the [Services view](/mindops-docs/apm/services/) draws as the Service Map) |
 | Hosts and Kubernetes | Host CPU, memory and disk; saturated hosts; pods, nodes and workloads |
 | Dashboards | The panels of a dashboard you mention |
 | Log files | A log file you attach to the conversation |
